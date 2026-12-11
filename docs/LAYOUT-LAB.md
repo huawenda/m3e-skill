@@ -50,7 +50,7 @@
 | pane | 装内容的容器 | `ListDetailPaneScaffold` 的 pane | 整栏虚线框 + `Pane 1` |
 | rail | 窗口边缘的一条空间 | `WideNavigationRail`（96dp 收 / 220–360dp 展） | 竖条虚线 + 宽度值 |
 | bar | 页面上下缘 | `TopAppBar` / `ShortNavigationBar`（64/80dp） | 横条虚线 + 高度值 |
-| safety region | 状态栏、手势条 | `WindowInsets` | 顶部/底部斜线填充带 |
+| safety region | 状态栏、手势条 | `WindowInsets` | 手机壳顶部/底部各 24dp 的系统栏带，标 `24` |
 | ruler | 全局对齐线 | 统一 padding 常量 | 贯穿全屏的竖直细线 |
 | target | 可点击区域 | `minimumInteractiveComponentSize` | 半透明 48×48 圆 |
 | density | 组件内部上下 padding 的档位 | `LocalDensity` / 组件密度 | 两档并排，标 `0` 与 `-1` |
@@ -71,13 +71,29 @@ Layout & measurements
 
 ### ① 解剖卡
 
-一个"最小真实页面"：top app bar + 3 条列表项 + bottom navigation bar，外面套 `Scaffold`。
+一个"最小真实页面"套在手机壳里，从上到下是：
+
+```
+机身圆角框（6dp 机身边）
+  └─ 屏幕
+      ├─ 状态栏 24dp（系统 inset，模拟）
+      ├─ Top app bar 64dp
+      ├─ 3 条列表项（行高 72，间隔 8）
+      ├─ Navigation bar 64dp
+      └─ 手势条 24dp（系统 inset，模拟）
+```
+
+关键点：**标注从窗口边缘开始量，不是从卡片边缘**。状态栏和手势条画在页面 margin 之外，
+这样"系统 inset"和"应用 margin"是两层不同的东西，一眼能分开。
+
+手机壳固定 360dp 宽（卡片更窄时取满宽），宽屏下居中；手机壳下方显示
+`窗口 319 × 440 dp · 系统栏 2 × 24 dp`，宽高直接读出来。
 
 全标注打开后，能读出：
 
 | 编号 | 量的是什么 | 规范值 |
 | --- | --- | --- |
-| 1 | 安全区（状态栏） | 由 insets 决定 |
+| 1 | 状态栏 inset | 24dp（模拟，真实由 insets 决定） |
 | 2 | app bar 高度 | 64dp（small） |
 | 3 | app bar 底边 → 首条列表项 | gap，取 16/24 |
 | 4 | 列表项内左右 padding | 16dp |
@@ -86,18 +102,21 @@ Layout & measurements
 | 7 | 列表项 icon → label | 16dp |
 | 8 | 内容区左右 margin | 16/24 |
 | 9 | bottom bar 高度 | 64dp（可 80） |
-| 10 | 手势条安全区 | insets |
+| 10 | 手势条 inset | 24dp（模拟，真实由 insets 决定） |
 | 11 | 触控目标 | 48dp |
 | 12 | 卡片/列表圆角 | `shape` token |
+| 13 | 窗口高 = 系统栏 + 内容 | 48 + 392 |
 
 这张卡是实验台的地基：标注层先在它身上调通，其余五张复用同一套标注组件。
 
 ### ② 间距对比卡
 
-左右两列同样的内容，左边全用 8dp 系（16 / 24 / 8），右边用随手值（15 / 22 / 7）。
+左右两列同样的内容，左边全用 8dp 系（margin 16 / padding 16 / gap 8），右边用随手值（15 / 15 / 7）。
 
 - 标注关闭时：两列"看起来差不多"，但右列会隐隐发紧或发飘
-- 标注打开时：数值直接暴露，节奏差异一目了然
+- 数值打开时：数值直接暴露，节奏差异一目了然
+- 结构边界打开时：能看到三层框——列背景、margin 内侧内容区、item 的 padding 内侧框，
+  两个环的宽度就是 margin 与 padding，不用读数字也能看出负空间在哪
 - 卡片说明只写一句：**舒服不是来自数值大小，是来自同一套刻度**
 
 这是唯一一张"故意做错"的卡，必须明确标注"右侧为反例"。
@@ -114,9 +133,15 @@ Layout & measurements
 
 ### ④ 栅格卡
 
-同一组卡片分别用 1 / 2 / 4 列排，标注 margin、gutter、列宽。
+同样套手机壳（复用 `PhoneFrame`），壳内画 1 / 2 / 4 列的网格，三层色块对应三种距离：
 
-关键观察点：列数变化时，三者要同时变；只改一边会失配。
+- margin：屏幕边 → 第 1 列左边（左右各一条涂色带）
+- gutter：列 1 右边 → 列 2 左边（只存在于列之间）
+- 列宽：就是那些卡片块本身，数值标在顶部尺子上
+
+尺子从左到右依次是 `margin → 列宽 → gutter → 列宽 → margin`，图例逐条写清每种涂色的起止边。
+
+关键观察点：切列数时 margin 与 gutter 不动，只有列宽按剩余空间重算；只改一边就会失配。
 
 ### ⑤ 密度卡
 
@@ -183,20 +208,28 @@ Box {
 
 | 文件 | 改动 |
 | --- | --- |
-| `app/build.gradle.kts` | M3 的 pane 卡才需要：加 `implementation("androidx.compose.material3.adaptive:adaptive:1.3.0")`（M1 / M2 用不到） |
-| `ui/lab/MeasurementOverlay.kt` | 标注层：虚线、双箭头、数值胶囊、8dp 网格（已建） |
-| `ui/lab/LayoutLabCards.kt` | 六张卡片（已建解剖卡 + 数值表） |
+| `ui/lab/PhoneFrame.kt` | 手机壳：机身 + 状态栏 + 手势条，解剖卡与栅格卡共用 |
+| `ui/lab/MeasurementOverlay.kt` | 标注层：虚线、双箭头、数值胶囊、图例行 |
+| `ui/lab/LayoutLabCards.kt` | 卡片总装：解剖卡 + 数值表，并把其余卡片按顺序挂上 |
+| `ui/lab/SpacingCompareCard.kt` | ② 间距对比卡 |
+| `ui/lab/PaneSimulationCard.kt` | ③ pane 卡（Canvas 比例映射，不需要 adaptive 依赖） |
+| `ui/lab/GridCard.kt` | ④ 栅格卡（Canvas 尺子） |
+| `ui/lab/DensityCard.kt` | ⑤ 密度卡 |
+| `ui/lab/TouchTargetCard.kt` | ⑥ 触控目标卡 |
 | `ui/LayoutLabApp.kt` | App 唯一入口：单页实验台 |
 
-App 已改为纯实验台，没有注册表：加卡片只改 `LayoutLabCards.kt`，不碰入口。
+App 已改为纯实验台，没有注册表：新增卡片 = 在 `ui/lab/` 下建一个卡片文件 + 在 `LayoutLabCards.kt` 里挂上，不碰入口。
+
+pane 卡用 Canvas 手绘假窗口而不是真实 `ListDetailPaneScaffold`：真实 scaffold 的栏宽由窗口决定，
+手机上无法看到 1400dp 的结构。用比例映射反而能把"跨断点时谁在变"讲清楚。
 
 ## 9. 里程碑
 
-| 里程碑 | 内容 | 完成标准 |
-| --- | --- | --- |
-| M1 | 标注层 + 解剖卡 | 打开开关能读出 12 个数值，拖窗口数值不变（因为它是页面内的量） |
-| M2 | 间距对比卡 + pane 卡 | 能说出规范值与随手值的观感差异；滑块停在 839/840 能看到栏数变化 |
-| M3 | 栅格卡 + 密度卡 + 触控目标卡 | 三张卡各自能答对一个验收问题 |
+| 里程碑 | 内容 | 完成标准 | 状态 |
+| --- | --- | --- | --- |
+| M1 | 标注层 + 解剖卡 | 打开开关能读出 12 个数值，拖窗口数值不变（因为它是页面内的量） | 已完成 |
+| M2 | 间距对比卡 + pane 卡 | 能说出规范值与随手值的观感差异；滑块停在 839/840 能看到栏数变化 | 已完成 |
+| M3 | 栅格卡 + 密度卡 + 触控目标卡 | 三张卡各自能答对一个验收问题 | 已完成 |
 
 M1 必须独立可交付：即使后面都不做，解剖卡本身已经能把"术语落在哪"讲清楚。
 

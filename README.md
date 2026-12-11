@@ -12,7 +12,7 @@
 |---|---|---|
 | **规则** | 组件选型、尺寸、常见错误，带官方出处与快照日期 | `skills/m3e/references/` |
 | **事实** | 官网正文离线快照，可全文检索、可 diff | `docs/official/latest/md/` |
-| **参照实现** | 实验台里的解剖卡：真实组件 + 间距标注 | `app/src/main/java/.../ui/lab/` |
+| **参照实现** | 布局实验台：六张卡把间距、pane、栅格、密度、触控目标画出来 | `app/src/main/java/.../ui/lab/` |
 
 三者关系：**规则引用事实，示例证明规则**。AI 写代码时先查规则，拿不准再查事实，最后对照示例。
 
@@ -82,11 +82,16 @@ app/src/main/java/io/github/huawenda/m3e/sample/
 └── ui/
     ├── LayoutLabApp.kt          唯一入口：单页实验台
     └── lab/
-        ├── LayoutLabCards.kt    解剖卡 + 数值对照表
-        └── MeasurementOverlay.kt 标注层：虚线、箭头、数值胶囊
+        ├── LayoutLabCards.kt       卡片总装 + 解剖卡 + 数值对照表
+        ├── MeasurementOverlay.kt   标注层：虚线、箭头、数值胶囊
+        ├── SpacingCompareCard.kt   ② 规范 16/16/8 vs 随手 15/15/7
+        ├── PaneSimulationCard.kt   ③ 假窗口滑块，跨断点看栏数变化
+        ├── GridCard.kt             ④ 1/2/4 列，标 margin / gutter / 列宽
+        ├── DensityCard.kt          ⑤ density 0 与 −1，每档差 4dp
+        └── TouchTargetCard.kt      ⑥ 视觉 24dp 与可点 48dp
 ```
 
-新增实验内容：在 `lab/LayoutLabCards.kt` 里加一张卡片，一张卡只讲一件事。
+新增实验内容：在 `lab/` 下建一个卡片文件，再在 `LayoutLabCards.kt` 里挂上；一张卡只讲一件事。
 
 ## 维护节奏
 

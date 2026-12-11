@@ -1,17 +1,29 @@
 package io.github.huawenda.m3e.sample.ui.lab
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -101,7 +113,10 @@ fun MeasurementOverlay(
                 style = Stroke(width = stroke, pathEffect = dash),
             )
             val layout = measurer.measure(box.label, style)
-            drawLabel(layout, Offset(left + gap, top + gap))
+            // label 为空时只画框：结构边界层里不需要每个框都带名字
+            if (box.label.isNotEmpty()) {
+                drawLabel(layout, Offset(left + gap, top + gap))
+            }
         }
 
         marks.forEach { mark ->
@@ -140,5 +155,38 @@ fun MeasurementOverlay(
                 }
             }
         }
+    }
+}
+
+/**
+ * 图例行：一个色块 + 术语 + "从哪到哪"。
+ *
+ * 实验台里凡是涂了色的区域，都用这一行解释它的起止边，
+ * 避免出现"只有数字、看不出量的是哪一段"的情况。
+ */
+@Composable
+fun MeasureLegendRow(color: Color, term: String, desc: String) {
+    val colors = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .size(12.dp)
+                .background(color.copy(alpha = 0.45f), RoundedCornerShape(3.dp)),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            term,
+            modifier = Modifier.width(66.dp),
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Medium,
+            ),
+            color = colors.onSurface,
+        )
+        Text(
+            desc,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+        )
     }
 }

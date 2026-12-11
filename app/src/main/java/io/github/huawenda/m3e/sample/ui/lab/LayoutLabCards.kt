@@ -32,19 +32,20 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.huawenda.m3e.components.M3EContentCard
 import io.github.huawenda.m3e.core.theme.M3ETheme
+import kotlin.math.roundToInt
 
 /** 解剖卡用到的固定尺寸，全部取自 layout 规范。 */
-private val SafetyHeight = 24.dp
 private val BarHeight = 64.dp
 private val RowHeight = 72.dp
 private val RowGap = 8.dp
 private val SectionGap = 16.dp
 private val PageMargin = 16.dp
 
-private val rowsTop = SafetyHeight + BarHeight + SectionGap
+private val rowsTop = StatusHeight + BarHeight + SectionGap
 private val rowsHeight = RowHeight * 3 + RowGap * 2
 private val bottomTop = rowsTop + rowsHeight + SectionGap
-private val totalHeight = bottomTop + BarHeight
+private val gestureTop = bottomTop + BarHeight
+private val screenHeight = gestureTop + GestureHeight
 
 /**
  * M1：标注层 + 解剖卡。
@@ -59,8 +60,8 @@ fun LayoutLabCards() {
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         M3EContentCard(
-            title = "解剖卡：间距落在哪",
-            description = "打开标注读数值，关掉标注看观感——页面上每一块空白都是可测量的",
+            title = "解剖卡：从窗口边缘开始量",
+            description = "套上手机壳：状态栏、应用内容、手势条在同一张图里，打开标注逐段读",
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
@@ -76,13 +77,24 @@ fun LayoutLabCards() {
             }
             AnatomyView(showSpacing = showSpacing, showStructure = showStructure)
             Text(
-                "顶部灰带是状态栏安全区，这里用 24dp 模拟；真实高度由 WindowInsets 提供。",
+                "从窗口边缘往里数：状态栏 24 → app bar 64 → 内容 → 底部 bar 64 → 手势条 24。" +
+                    "两头的系统栏属于 inset，不属于应用内容，页面 margin 从系统栏内侧开始算。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
         MeasurementTable()
+
+        SpacingCompareCard()
+
+        PaneSimulationCard()
+
+        GridCard()
+
+        DensityCard()
+
+        TouchTargetCard()
     }
 }
 
@@ -90,73 +102,82 @@ fun LayoutLabCards() {
 private fun AnatomyView(showSpacing: Boolean, showStructure: Boolean) {
     val colors = MaterialTheme.colorScheme
 
+    // 外层算一次屏幕宽，只用于手机壳下方的尺寸说明
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val width = maxWidth
+        val screenWidth = minOf(maxWidth, PhoneMaxWidth) - BezelWidth * 2f
 
-        Box(Modifier.fillMaxWidth().height(totalHeight)) {
-            Column(Modifier.fillMaxSize()) {
-                // 安全区：不属于应用内容，放在 margin 之外
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(SafetyHeight)
-                        .background(colors.surfaceContainerLow),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    Text(
-                        "safety region",
-                        Modifier.padding(start = 8.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            PhoneFrame {
+                Box(Modifier.fillMaxWidth().height(screenHeight)) {
+                        Column(Modifier.fillMaxSize()) {
+                            StatusBarRow()
 
-                Column(Modifier.fillMaxWidth().padding(horizontal = PageMargin)) {
-                    AnatomyBar("Top app bar")
-                    Spacer(Modifier.height(SectionGap))
-                    repeat(3) { index ->
-                        AnatomyRow(index + 1)
-                        if (index < 2) Spacer(Modifier.height(RowGap))
+                            // 应用内容：左右 16dp 的 PageMargin 从屏幕边缘算起
+                            Column(Modifier.fillMaxWidth().padding(horizontal = PageMargin)) {
+                                AnatomyBar("Top app bar")
+                                Spacer(Modifier.height(SectionGap))
+                                repeat(3) { index ->
+                                    AnatomyRow(index + 1)
+                                    if (index < 2) Spacer(Modifier.height(RowGap))
+                                }
+                                Spacer(Modifier.height(SectionGap))
+                                AnatomyBar("Navigation bar")
+                            }
+
+                            GestureArea()
+                        }
+
+                        if (showStructure) {
+                            MeasurementOverlay(
+                                modifier = Modifier.matchParentSize(),
+                                boxes = listOf(
+                                    MeasureBox("status bar", top = 0.dp, height = StatusHeight),
+                                    MeasureBox("app bar", top = StatusHeight, height = BarHeight, start = PageMargin, end = PageMargin),
+                                    MeasureBox("list item 1", top = rowsTop, height = RowHeight, start = PageMargin, end = PageMargin),
+                                    MeasureBox("list item 2", top = rowsTop + RowHeight + RowGap, height = RowHeight, start = PageMargin, end = PageMargin),
+                                    MeasureBox("list item 3", top = rowsTop + (RowHeight + RowGap) * 2, height = RowHeight, start = PageMargin, end = PageMargin),
+                                    MeasureBox("bottom bar", top = bottomTop, height = BarHeight, start = PageMargin, end = PageMargin),
+                                    MeasureBox("gesture area", top = gestureTop, height = GestureHeight),
+                                ),
+                            )
+                        }
+
+                        if (showSpacing) {
+                            MeasurementOverlay(
+                                modifier = Modifier.matchParentSize(),
+                                marks = listOf(
+                                    // 纵向：右侧一列，从窗口边缘量起
+                                    MeasureMark("24", MeasureAxis.Vertical, start = 0.dp, end = StatusHeight, at = screenWidth - 18.dp),
+                                    MeasureMark("64", MeasureAxis.Vertical, start = StatusHeight, end = StatusHeight + BarHeight, at = screenWidth - 18.dp),
+                                    MeasureMark("16", MeasureAxis.Vertical, start = StatusHeight + BarHeight, end = rowsTop, at = screenWidth - 18.dp),
+                                    MeasureMark("72", MeasureAxis.Vertical, start = rowsTop, end = rowsTop + RowHeight, at = screenWidth - 18.dp),
+                                    MeasureMark("8", MeasureAxis.Vertical, start = rowsTop + RowHeight, end = rowsTop + RowHeight + RowGap, at = screenWidth - 18.dp),
+                                    MeasureMark("64", MeasureAxis.Vertical, start = bottomTop, end = bottomTop + BarHeight, at = screenWidth - 18.dp),
+                                    MeasureMark("24", MeasureAxis.Vertical, start = gestureTop, end = screenHeight, at = screenWidth - 18.dp),
+                                    // 横向：内容区左右 margin，从屏幕边缘量起
+                                    MeasureMark("16", MeasureAxis.Horizontal, start = 0.dp, end = PageMargin, at = rowsTop + RowHeight / 2, side = LabelSide.Right),
+                                    MeasureMark("16", MeasureAxis.Horizontal, start = screenWidth - PageMargin, end = screenWidth, at = rowsTop + RowHeight / 2, side = LabelSide.Left),
+                                ),
+                            )
+                        }
                     }
-                    Spacer(Modifier.height(SectionGap))
-                    AnatomyBar("Navigation bar")
                 }
-            }
 
-            if (showStructure) {
-                MeasurementOverlay(
-                    modifier = Modifier.matchParentSize(),
-                    boxes = listOf(
-                        MeasureBox("app bar", top = SafetyHeight, height = BarHeight, start = PageMargin, end = PageMargin),
-                        MeasureBox("list item 1", top = rowsTop, height = RowHeight, start = PageMargin, end = PageMargin),
-                        MeasureBox("list item 2", top = rowsTop + RowHeight + RowGap, height = RowHeight, start = PageMargin, end = PageMargin),
-                        MeasureBox("list item 3", top = rowsTop + (RowHeight + RowGap) * 2, height = RowHeight, start = PageMargin, end = PageMargin),
-                        MeasureBox("bottom bar", top = bottomTop, height = BarHeight, start = PageMargin, end = PageMargin),
-                    ),
-                )
-            }
-
-            if (showSpacing) {
-                MeasurementOverlay(
-                    modifier = Modifier.matchParentSize(),
-                    marks = listOf(
-                        // 纵向：右侧一列，避免和左侧 margin 标注撞
-                        MeasureMark("24", MeasureAxis.Vertical, start = 0.dp, end = SafetyHeight, at = width - 18.dp),
-                        MeasureMark("64", MeasureAxis.Vertical, start = SafetyHeight, end = SafetyHeight + BarHeight, at = width - 18.dp),
-                        MeasureMark("16", MeasureAxis.Vertical, start = SafetyHeight + BarHeight, end = rowsTop, at = width - 18.dp),
-                        MeasureMark("72", MeasureAxis.Vertical, start = rowsTop, end = rowsTop + RowHeight, at = width - 18.dp),
-                        MeasureMark("8", MeasureAxis.Vertical, start = rowsTop + RowHeight, end = rowsTop + RowHeight + RowGap, at = width - 18.dp),
-                        MeasureMark("64", MeasureAxis.Vertical, start = bottomTop, end = totalHeight, at = width - 18.dp),
-                        // 横向：左右页面边距
-                        MeasureMark("16", MeasureAxis.Horizontal, start = 0.dp, end = PageMargin, at = rowsTop + RowHeight / 2, side = LabelSide.Right),
-                        MeasureMark("16", MeasureAxis.Horizontal, start = width - PageMargin, end = width, at = rowsTop + RowHeight / 2, side = LabelSide.Left),
-                    ),
-                )
-            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "窗口 ${screenWidth.value.roundToInt()} × ${screenHeight.value.toInt()} dp · " +
+                    "系统栏 2 × ${StatusHeight.value.toInt()} dp",
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                color = colors.onSurfaceVariant,
+            )
         }
     }
 }
 
+/** bar 的示意块：高度固定，用来量 bar 与内容之间的距离。 */
 @Composable
 private fun AnatomyBar(title: String) {
     Surface(
@@ -203,7 +224,7 @@ private fun AnatomyRow(index: Int) {
 private data class MeasurementItem(val no: Int, val name: String, val value: String)
 
 private val measurementItems = listOf(
-    MeasurementItem(1, "状态栏安全区（模拟）", "24dp"),
+    MeasurementItem(1, "状态栏 inset（模拟）", "24dp"),
     MeasurementItem(2, "Top app bar 高度", "64dp"),
     MeasurementItem(3, "app bar → 首行间距", "16dp"),
     MeasurementItem(4, "列表项左右内边距", "16dp"),
@@ -212,16 +233,17 @@ private val measurementItems = listOf(
     MeasurementItem(7, "icon → 文字", "16dp"),
     MeasurementItem(8, "内容区左右 margin", "16dp"),
     MeasurementItem(9, "Navigation bar 高度", "64dp"),
-    MeasurementItem(10, "手势条安全区", "由 insets 提供"),
+    MeasurementItem(10, "手势条 inset（模拟）", "24dp"),
     MeasurementItem(11, "触控目标下限", "48×48dp"),
     MeasurementItem(12, "卡片 / 列表项圆角", "12dp"),
+    MeasurementItem(13, "窗口高 = 系统栏 + 内容", "48 + 392"),
 )
 
 @Composable
 private fun MeasurementTable() {
     M3EContentCard(
-        title = "这张卡里能量到的 12 个值",
-        description = "对照解剖卡看：哪一条是 margin，哪一条是 padding，哪一条是 gap",
+        title = "这张卡里能量到的 13 个值",
+        description = "对照解剖卡看：哪一条是 margin，哪一条是 padding，哪一条是 inset",
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             measurementItems.forEach { item ->
