@@ -48,7 +48,7 @@
 | `containers.md` | Card / Dialog / BottomSheet / Menu / ListItem | ✅ |
 | `feedback.md` | Progress / Loading / Snackbar / Tooltip / Badge / Divider | ✅ |
 | `carousel.md` | multi-browse / uncontained / hero | ✅ |
-| `layout.md` | Layout scaffold（bar / rail / pane）、5 档断点、间距 token、三种 canonical 决策树 | ✅ |
+| `layout.md` | Layout scaffold（bar / rail / pane）、5 档断点、栅格与标尺、间距 token、三种 canonical 决策树 | ✅ |
 | `foundations.md` | 断点速查 / RTL / 交互模式 / 无障碍基线（跨组件） | ✅ |
 | `icons.md` | 图标接入三路径（Material Symbols / icons-core / extended）+ 尺寸与无障碍 | ✅ |
 | `shapes.md` | M3E 形状体系三层级（主题 8 档 / MaterialShapes 预设 / PolygonShape·Morph） | ✅ |

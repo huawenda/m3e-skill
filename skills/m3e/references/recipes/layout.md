@@ -158,14 +158,59 @@ swap 的约束：**功能必须等价、必须服务于人体工学或功能需�
 - 容器缩放时**文字大小不变**，组内元素保持居中。
 - 密度不随断点或横竖屏自动改变。
 
-### 3.5 网格与标尺
-
-- 列数随断点增加（官方插图：compact 4 列、展开的折叠屏 8 列），文档没有给完整的列数数值表，**不要编**。
-- 四类 ruler：bar & safety（避开状态栏/手势条）、title（标题与图标对齐）、content（首屏大图/标题锚点）、
-  margin（可微调宽窄，制造呼吸感或沉浸感）。
 - 正文行宽控制在 **40–60 字符**，跨所有断点都要调边距和字号维持它。
 
-## 4. 三种 canonical 的决策树
+## 4. 栅格与标尺
+
+栅格是**度量层**：结构层（§2）回答"内容在哪块"，栅格回答"对齐到哪条线、隔多远"。
+顺序固定——先放列，再放 bars / rails，最后放 panes；反过来做，后面所有对齐都要返工。
+
+### 4.1 栅格
+
+1. **列数先于宽度**：断点变大时先增加列数，而不是把同一列拉宽。
+2. **列数、列宽、列间距三者一起变**：只改其中一个，其他两个会失配。
+3. **同一套刻度**：gutter 与 margin 都取 8dp 系——margin 16（compact）/ 24（其余），
+   gutter 从 16 起，不要出现 15、22 这种值。
+4. **bars / rails / panes 对齐同一组列**：用同一个 `PaddingValues` 常量，不要各模块各写一份。
+5. **栅格是对齐依据，不是视觉框**：不要给每列画描边、背景或分隔线来"展示栅格"。
+6. **沉浸式例外**：图片网格可以全宽，同一页的搜索栏仍用宽边距；两种边距并存时必须有明确意图。
+7. **列数随内容类型定**：列表/表单用固定列数；纯浏览（feed）可以用 `Adaptive` 让列数随宽度自然增减。
+8. **不要用 `Column` 手拼多列**：列宽、gutter、换行都要自己算，`LazyVerticalGrid` 已经处理了。
+
+列数的具体取值：**官方正文没有给完整数值表**，只有示意（compact 4 列、展开的折叠屏 8 列）。
+Figma M3 Kit 按 4 / 8 / 12 组织，但这要回 Kit 里核对后再当事实用，不要直接抄 MD2 的旧表。
+
+### 4.2 标尺（rulers）
+
+| ruler | 对齐什么 | Compose 实现 |
+| --- | --- | --- |
+| bar & safety | 状态栏、手势条等系统 UI | `WindowInsets` / `Scaffold` 的 insets |
+| title | 标题文字、图标、app bar 内元素 | 统一的 title 起点 padding |
+| content | 首屏大图、标题、主组件 | 主题级内容起点常量 |
+| margin | 窗口边缘到内容 | 16dp（compact）/ 24dp（其余） |
+
+- margin ruler 允许微调：窄一点更沉浸，宽一点更松弛；但**整个产品统一一个值**，不要逐页改。
+- Compose **没有 ruler API**，四类标尺只能靠"统一常量 + insets"表达，没有别的抽象可套。
+
+### 4.3 落地与验收
+
+```kotlin
+// 列 + gutter + 边距，三者同刻度
+val margin = if (compact) 16.dp else 24.dp   // space200 / space300
+val gutter = 16.dp                           // space200
+
+LazyVerticalGrid(
+    columns = GridCells.Fixed(columns),
+    contentPadding = PaddingValues(horizontal = margin),
+    horizontalArrangement = Arrangement.spacedBy(gutter),
+    verticalArrangement = Arrangement.spacedBy(gutter),
+)
+```
+
+- 多栏页面里，栅格要对齐 pane 的内边缘，而不是窗口边缘——先算 pane，再算 pane 内部的列。
+- 验收：Layout Inspector 里左右边距相等、列宽相等、列间距相等，且与 §3 的刻度对得上。
+
+## 5. 三种 canonical 的决策树
 
 官方只给三个模板，先判断关系，再谈分栏：
 
@@ -207,9 +252,9 @@ supporting pane 的取舍：次要内容只是"顺带看一眼"就用它；需�
 feed 的适配要点：条目按空间 reflow，**顺序由位置决定**；重点条目（大图、头条）用尺寸和位置建立层级，
 不是靠颜色。
 
-## 5. 代码
+## 6. 代码
 
-### 5.1 依赖
+### 6.1 依赖
 
 ```kotlin
 // 在 Compose BOM 内（1.5.0 线）
@@ -221,7 +266,7 @@ implementation("androidx.compose.material3.adaptive:adaptive:1.3.0")
 `NavigationSuiteScaffold` 在 `-navigation-suite`；`ListDetailPaneScaffold` / `SupportingPaneScaffold` 在
 `adaptive-layout`；`remember*PaneScaffoldNavigator` 在 `adaptive-navigation`。版本以 `version-baseline.md` 为准。
 
-### 5.2 读断点
+### 6.2 读断点
 
 ```kotlin
 val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
@@ -232,7 +277,7 @@ when (windowSizeClass.windowWidthSizeClass) {
 }
 ```
 
-### 5.3 列表-详情（canonical 模板）
+### 6.3 列表-详情（canonical 模板）
 
 ```kotlin
 val navigator = rememberListDetailPaneScaffoldNavigator<Long>()
@@ -260,7 +305,7 @@ ListDetailPaneScaffold(
 不要自己算"现在该显示几栏"：`scaffoldValue` 已经按断点和 fold 信息算好了。
 若编译器要求 opt-in，补 `@OptIn(ExperimentalMaterial3AdaptiveApi::class)`。
 
-### 5.4 支撑面板
+### 6.4 支撑面板
 
 ```kotlin
 val navigator = rememberSupportingPaneScaffoldNavigator<Long>()
@@ -276,7 +321,7 @@ SupportingPaneScaffold(
 窄屏时模板会把 supporting pane 放到主内容下方（或按 directive 隐藏，用 bottom sheet 承载）；
 宽屏时放侧边。**不要自己写"宽度 < 840dp 就 Column，否则 Row"**，那会绕开折叠屏铰链和拖拽状态。
 
-### 5.5 信息流（feed）
+### 6.5 信息流（feed）
 
 ```kotlin
 val columns = when (windowSizeClass.windowWidthSizeClass) {
@@ -293,7 +338,7 @@ LazyVerticalGrid(
 ) { items(feedItems) { FeedCard(it) } }
 ```
 
-### 5.6 导航随断点换组件
+### 6.6 导航随断点换组件
 
 ```kotlin
 NavigationSuiteScaffold(
@@ -305,7 +350,7 @@ NavigationSuiteScaffold(
 
 它按窗口宽度在 bar / rail 之间切换，省掉手写 `when`。手写时按 `navigation.md` §6.1 选组件。
 
-### 5.7 边距与 pane 间距
+### 6.7 边距与 pane 间距
 
 ```kotlin
 // 断点相关边距：compact 16，其余 24
@@ -314,7 +359,7 @@ val horizontalMargin = if (compact) 16.dp else 24.dp
 val paneSpacer = 24.dp
 ```
 
-## 6. 淘汰与替代（只列影响布局的）
+## 7. 淘汰与替代（只列影响布局的）
 
 | 淘汰项 | 替代 | 依据 |
 | --- | --- | --- |
@@ -325,7 +370,7 @@ val paneSpacer = 24.dp
 | 把 action 全堆在底部 | large 及以上移到 leading / trailing rail | 人体工学 |
 | 宽屏单栏铺满 | 双栏或限宽居中 | 行宽超 60 字符 |
 
-## 7. 无障碍
+## 8. 无障碍
 
 | 项 | 要求 |
 | --- | --- |
@@ -338,7 +383,7 @@ val paneSpacer = 24.dp
 | 可达性 | medium 横屏与展开折叠屏的**上部 25% 难触及**，不要放关键交互；底部边缘同理 |
 | RTL | 整个布局镜像：导航在右侧、pane 顺序反转；图表与圆形进度不镜像 |
 
-## 8. 陷阱
+## 9. 陷阱
 
 1. 把 `WindowSizeClass` 当成"断点"改名后的 API —— 设计侧改名了，**代码 API 没改**。
 2. 用 `LocalConfiguration.screenWidthDp` 判断点 —— 多窗口/折叠屏下与窗口宽度不一致。
@@ -353,7 +398,7 @@ val paneSpacer = 24.dp
 11. 用 `margin` 做组件内间距 —— 组件内应该用 padding / gap，margin 只用于布局层。
 12. 间距随手写 15dp / 22dp —— 破坏 8dp 刻度，跨组件对齐会飘。
 
-## 9. 与其他文件的关系
+## 10. 与其他文件的关系
 
 - 断点判断的导航选型：`navigation.md` §6
 - top app bar / bottom bar 的形态：`app-bars.md`
@@ -361,3 +406,4 @@ val paneSpacer = 24.dp
 - bottom sheet 作 docked pane：`containers.md`
 - RTL、手势、无障碍基线：`foundations.md`
 - 间距 token 的背景：`design-tokens.md` §6.1
+- 写完一屏逐条自查：`docs/LAYOUT-CHECKLIST.md`

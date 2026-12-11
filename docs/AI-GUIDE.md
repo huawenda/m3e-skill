@@ -17,6 +17,7 @@
 | 4 | 主题 / 颜色 / 高程规则 | `references/design-tokens.md` | 涉及颜色、surfaceTint、高程时 |
 | 5 | 官方原文 | `docs/official/latest/md/<slug>.md` | 前四步都没答案，或要引用原话 |
 | 6 | 可运行示例 | `app/.../ui/sections/*.kt` | 想知道「正确写法长什么样」 |
+| 7 | 布局自查 | `docs/LAYOUT-CHECKLIST.md` | 写完一屏、提交前逐条过 | |
 
 ## 2. 必读的三条硬规则
 

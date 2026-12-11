@@ -36,6 +36,7 @@
 ├── docs/
 │   ├── AI-GUIDE.md    给 AI 的操作说明（先读这个）
 │   ├── ARCHITECTURE.md 架构与演进记录
+│   ├── LAYOUT-CHECKLIST.md 布局自查清单（写完一屏逐条过）
 │   └── official/      官网正文快照（md 可检索，json 不入库）
 ├── tools/sync-docs/   官方文档同步脚本：拉最新快照 + 输出 diff
 ├── skills/m3e/       规则本体（独立技能目录，不依赖任何 agent 私有目录）
