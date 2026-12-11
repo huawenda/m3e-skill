@@ -1,8 +1,9 @@
 @echo off
-rem Start the m3e-resizable AVD without opening Android Studio.
+rem Start an AVD without opening Android Studio.
+rem Usage: run-emulator.bat [avd-name]   default: m3e-phone
 setlocal
 set "SDK=%LOCALAPPDATA%\Android\Sdk"
-set "AVD=m3e-resizable"
+if "%~1"=="" (set "AVD=m3e-phone") else (set "AVD=%~1")
 
 if not exist "%SDK%\emulator\emulator.exe" (
   echo Emulator not found: %SDK%\emulator\emulator.exe
