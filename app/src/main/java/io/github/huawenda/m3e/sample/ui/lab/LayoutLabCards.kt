@@ -57,6 +57,7 @@ private val screenHeight = gestureTop + GestureHeight
 fun LayoutLabCards() {
     var showSpacing by rememberSaveable { mutableStateOf(true) }
     var showStructure by rememberSaveable { mutableStateOf(false) }
+    var showGrid by rememberSaveable { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         M3EContentCard(
@@ -74,8 +75,25 @@ fun LayoutLabCards() {
                     onClick = { showStructure = !showStructure },
                     label = { Text("结构边界") },
                 )
+                FilterChip(
+                    selected = showGrid,
+                    onClick = { showGrid = !showGrid },
+                    label = { Text("8dp 网格") },
+                )
             }
-            AnatomyView(showSpacing = showSpacing, showStructure = showStructure)
+            AnatomyView(
+                showSpacing = showSpacing,
+                showStructure = showStructure,
+                showGrid = showGrid,
+            )
+            if (showGrid) {
+                Text(
+                    "细线每 8dp，加粗线每 64dp（8×8）。内容边缘都落在线上，" +
+                        "说明这一屏是同一套 8dp 刻度搭出来的；落在两线之间，就是混入了非 8 的倍数。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
                 "从窗口边缘往里数：状态栏 24 → app bar 64 → 内容 → 底部 bar 64 → 手势条 24。" +
                     "两头的系统栏属于 inset，不属于应用内容，页面 margin 从系统栏内侧开始算。",
@@ -99,7 +117,7 @@ fun LayoutLabCards() {
 }
 
 @Composable
-private fun AnatomyView(showSpacing: Boolean, showStructure: Boolean) {
+private fun AnatomyView(showSpacing: Boolean, showStructure: Boolean, showGrid: Boolean) {
     val colors = MaterialTheme.colorScheme
 
     // 外层算一次屏幕宽，只用于手机壳下方的尺寸说明
@@ -128,6 +146,11 @@ private fun AnatomyView(showSpacing: Boolean, showStructure: Boolean) {
                             }
 
                             GestureArea()
+                        }
+
+                        // 网格压在内容之上：alpha 低，能看清又不糊字
+                        if (showGrid) {
+                            MeasureGridOverlay(Modifier.matchParentSize())
                         }
 
                         if (showStructure) {

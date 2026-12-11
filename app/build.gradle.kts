@@ -48,6 +48,11 @@ dependencies {
     implementation(project(":m3e-components"))
 
     implementation("androidx.compose.material3:material3:1.5.0")
+    // pane scaffold 不在 BOM 内，需要显式声明版本；
+    // layout / navigation 是独立构件，`adaptive` 只在 runtime 传递，编译期拿不到，必须显式加
+    implementation("androidx.compose.material3.adaptive:adaptive:1.3.0")
+    implementation("androidx.compose.material3.adaptive:adaptive-layout:1.3.0")
+    implementation("androidx.compose.material3.adaptive:adaptive-navigation:1.3.0")
     implementation("androidx.compose.ui:ui-tooling-preview:1.12.0")
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.compose.material:material-icons-core:1.7.8")

@@ -159,6 +159,56 @@ fun MeasurementOverlay(
 }
 
 /**
+ * 8dp 网格：细线每 8dp，加粗线每 64dp（8×8）。
+ *
+ * 用途是回答"这一屏是不是 8dp 系搭出来的"：
+ * 内容边缘如果都落在线上，间距就是同一套刻度；落在两线之间，说明混入了非 8 的倍数。
+ */
+@Composable
+fun MeasureGridOverlay(
+    modifier: Modifier = Modifier,
+    cell: Dp = 8.dp,
+    majorEvery: Int = 8,
+) {
+    val color = MaterialTheme.colorScheme.tertiary
+    Canvas(modifier) {
+        val step = cell.toPx()
+        val thinWidth = 0.6.dp.toPx()
+        val thickWidth = 1.2.dp.toPx()
+        val thinColor = color.copy(alpha = 0.10f)
+        val thickColor = color.copy(alpha = 0.26f)
+
+        var index = 0
+        var x = 0f
+        while (x <= size.width) {
+            val major = index % majorEvery == 0
+            drawLine(
+                color = if (major) thickColor else thinColor,
+                start = Offset(x, 0f),
+                end = Offset(x, size.height),
+                strokeWidth = if (major) thickWidth else thinWidth,
+            )
+            x += step
+            index++
+        }
+
+        index = 0
+        var y = 0f
+        while (y <= size.height) {
+            val major = index % majorEvery == 0
+            drawLine(
+                color = if (major) thickColor else thinColor,
+                start = Offset(0f, y),
+                end = Offset(size.width, y),
+                strokeWidth = if (major) thickWidth else thinWidth,
+            )
+            y += step
+            index++
+        }
+    }
+}
+
+/**
  * 图例行：一个色块 + 术语 + "从哪到哪"。
  *
  * 实验台里凡是涂了色的区域，都用这一行解释它的起止边，
