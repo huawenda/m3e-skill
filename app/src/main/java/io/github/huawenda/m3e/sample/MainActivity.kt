@@ -7,7 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import io.github.huawenda.m3e.core.theme.M3ETheme
-import io.github.huawenda.m3e.sample.ui.PlaygroundApp
+import io.github.huawenda.m3e.sample.ui.LayoutLabApp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             M3ETheme {
-                PlaygroundApp()
+                LayoutLabApp()
             }
         }
     }

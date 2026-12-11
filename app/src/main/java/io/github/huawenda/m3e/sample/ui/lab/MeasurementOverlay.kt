@@ -1,0 +1,144 @@
+package io.github.huawenda.m3e.sample.ui.lab
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** 测量轴：水平 = 量一段横向距离，垂直 = 量一段纵向距离。 */
+enum class MeasureAxis { Horizontal, Vertical }
+
+/** 数值胶囊相对测量线的位置。垂直标注默认放左侧，避免右侧溢出；水平标注默认放上方。 */
+enum class LabelSide { Right, Left, Above, Below }
+
+/**
+ * 一条可测量的距离。
+ *
+ * @param start 线段起点（水平量 x，垂直量 y）
+ * @param end 线段终点
+ * @param at 线段所在的另一轴坐标（水平标注的 y / 垂直标注的 x）
+ */
+data class MeasureMark(
+    val label: String,
+    val axis: MeasureAxis,
+    val start: Dp,
+    val end: Dp,
+    val at: Dp,
+    val side: LabelSide = if (axis == MeasureAxis.Vertical) LabelSide.Left else LabelSide.Above,
+)
+
+/**
+ * 结构边界框，用来标出 bar / 区块的范围。
+ *
+ * @param start 左缩进
+ * @param end 右缩进
+ */
+data class MeasureBox(
+    val label: String,
+    val top: Dp,
+    val height: Dp,
+    val start: Dp = 0.dp,
+    val end: Dp = 0.dp,
+)
+
+/**
+ * 标注层：只画线、画框、画数值，不参与布局，也不消费触摸事件。
+ *
+ * 虚线用 tertiary 色，数值胶囊用 surface 色打底，保证深色主题下也可读。
+ * 调用方负责把 [marks] 的坐标算好——这里不做测量，避免每帧重新布局。
+ */
+@Composable
+fun MeasurementOverlay(
+    modifier: Modifier = Modifier,
+    marks: List<MeasureMark> = emptyList(),
+    boxes: List<MeasureBox> = emptyList(),
+) {
+    val lineColor = MaterialTheme.colorScheme.tertiary
+    val labelColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    val style: TextStyle = MaterialTheme.typography.labelSmall.copy(
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    val measurer = rememberTextMeasurer()
+
+    Canvas(modifier) {
+        val stroke = 1.dp.toPx()
+        val tick = 4.dp.toPx()
+        val gap = 6.dp.toPx()
+        val pad = 3.dp.toPx()
+        val dash = PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f)
+        val labelRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+
+        fun drawLabel(layout: TextLayoutResult, topLeft: Offset) {
+            drawRoundRect(
+                color = labelColor,
+                topLeft = Offset(topLeft.x - pad, topLeft.y - pad),
+                size = Size(layout.size.width + pad * 2, layout.size.height + pad * 2),
+                cornerRadius = labelRadius,
+            )
+            drawText(layout, topLeft = topLeft)
+        }
+
+        boxes.forEach { box ->
+            val left = box.start.toPx()
+            val right = size.width - box.end.toPx()
+            val top = box.top.toPx()
+            drawRoundRect(
+                color = lineColor,
+                topLeft = Offset(left, top),
+                size = Size(right - left, box.height.toPx()),
+                cornerRadius = CornerRadius(8.dp.toPx()),
+                style = Stroke(width = stroke, pathEffect = dash),
+            )
+            val layout = measurer.measure(box.label, style)
+            drawLabel(layout, Offset(left + gap, top + gap))
+        }
+
+        marks.forEach { mark ->
+            val layout = measurer.measure(mark.label, style)
+            when (mark.axis) {
+                MeasureAxis.Vertical -> {
+                    val x = mark.at.toPx()
+                    val y1 = mark.start.toPx()
+                    val y2 = mark.end.toPx()
+                    drawLine(lineColor, Offset(x, y1), Offset(x, y2), stroke, pathEffect = dash)
+                    drawLine(lineColor, Offset(x - tick, y1), Offset(x + tick, y1), stroke)
+                    drawLine(lineColor, Offset(x - tick, y2), Offset(x + tick, y2), stroke)
+                    val labelX = if (mark.side == LabelSide.Right) x + gap else x - gap - layout.size.width
+                    val labelY = (y1 + y2) / 2f - layout.size.height / 2f
+                    drawLabel(layout, Offset(labelX, labelY))
+                }
+
+                MeasureAxis.Horizontal -> {
+                    val y = mark.at.toPx()
+                    val x1 = mark.start.toPx()
+                    val x2 = mark.end.toPx()
+                    drawLine(lineColor, Offset(x1, y), Offset(x2, y), stroke, pathEffect = dash)
+                    drawLine(lineColor, Offset(x1, y - tick), Offset(x1, y + tick), stroke)
+                    drawLine(lineColor, Offset(x2, y - tick), Offset(x2, y + tick), stroke)
+                    val labelX = when (mark.side) {
+                        LabelSide.Right -> x2 + gap
+                        LabelSide.Left -> x1 - gap - layout.size.width
+                        else -> (x1 + x2) / 2f - layout.size.width / 2f
+                    }
+                    val labelY = when (mark.side) {
+                        LabelSide.Below -> y + gap
+                        LabelSide.Above -> y - gap - layout.size.height
+                        else -> y - layout.size.height / 2f
+                    }
+                    drawLabel(layout, Offset(labelX, labelY))
+                }
+            }
+        }
+    }
+}

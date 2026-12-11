@@ -12,7 +12,7 @@
 |---|---|---|
 | **规则** | 组件选型、尺寸、常见错误，带官方出处与快照日期 | `skills/m3e/references/` |
 | **事实** | 官网正文离线快照，可全文检索、可 diff | `docs/official/latest/md/` |
-| **参照实现** | 每个组件一段可运行代码，正确写法与反例并列 | `app/src/main/java/.../ui/sections/` |
+| **参照实现** | 实验台里的解剖卡：真实组件 + 间距标注 | `app/src/main/java/.../ui/lab/` |
 
 三者关系：**规则引用事实，示例证明规则**。AI 写代码时先查规则，拿不准再查事实，最后对照示例。
 
@@ -32,11 +32,12 @@
 ```
 ├── m3e-core/          主题：M3ETheme（expressive 配色 + MotionScheme.expressive）
 ├── m3e-components/    示例内部组件：ContentCard / SectionGroup / ToggleButtonGroup / FilterChipRow / SettingRow
-├── app/               示例 App，按区块演示组件，新增区块只改 SectionRegistry
+├── app/               Layout 实验台（单页，无导航）
 ├── docs/
 │   ├── AI-GUIDE.md    给 AI 的操作说明（先读这个）
 │   ├── ARCHITECTURE.md 架构与演进记录
 │   ├── LAYOUT-CHECKLIST.md 布局自查清单（写完一屏逐条过）
+│   ├── LAYOUT-LAB.md   Layout 实验台开发文档（间距可见化）
 │   └── official/      官网正文快照（md 可检索，json 不入库）
 ├── tools/sync-docs/   官方文档同步脚本：拉最新快照 + 输出 diff
 ├── skills/m3e/       规则本体（独立技能目录，不依赖任何 agent 私有目录）
@@ -79,20 +80,13 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 app/src/main/java/io/github/huawenda/m3e/sample/
 ├── MainActivity.kt              enableEdgeToEdge + setContent
 └── ui/
-    ├── PlaygroundApp.kt         壳：宽度断点、导航栏、LazyColumn 入口
-    ├── registry/SectionRegistry.kt  区块注册表（新增区块只改这里）
-    └── sections/                一个区块一个文件
-        ├── CoreShowcaseCards.kt   按钮组、分离按钮、形状刻度、加载
-        ├── ButtonsCards.kt        toggle 组、icon button、FAB
-        ├── InputCards.kt          chips、开关、滑块、文本框
-        ├── SearchCards.kt         SearchBar
-        ├── ProgressCards.kt       loading / wavy
-        ├── ListsCards.kt          divider、badge、列表项
-        ├── OverlaysCards.kt       FAB 菜单、对话框、下拉、Snackbar
-        └── NavigationCards.kt     Tabs、app bar、tooltip、toolbar
+    ├── LayoutLabApp.kt          唯一入口：单页实验台
+    └── lab/
+        ├── LayoutLabCards.kt    解剖卡 + 数值对照表
+        └── MeasurementOverlay.kt 标注层：虚线、箭头、数值胶囊
 ```
 
-新增区块：`sections/` 写 `XxxCards()` + `SectionRegistry` 加一条 `SectionSpec(key, title, note) { XxxCards() }`。
+新增实验内容：在 `lab/LayoutLabCards.kt` 里加一张卡片，一张卡只讲一件事。
 
 ## 维护节奏
 

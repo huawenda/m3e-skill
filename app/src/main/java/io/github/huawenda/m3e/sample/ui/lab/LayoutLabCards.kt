@@ -1,0 +1,253 @@
+package io.github.huawenda.m3e.sample.ui.lab
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.huawenda.m3e.components.M3EContentCard
+import io.github.huawenda.m3e.core.theme.M3ETheme
+
+/** 解剖卡用到的固定尺寸，全部取自 layout 规范。 */
+private val SafetyHeight = 24.dp
+private val BarHeight = 64.dp
+private val RowHeight = 72.dp
+private val RowGap = 8.dp
+private val SectionGap = 16.dp
+private val PageMargin = 16.dp
+
+private val rowsTop = SafetyHeight + BarHeight + SectionGap
+private val rowsHeight = RowHeight * 3 + RowGap * 2
+private val bottomTop = rowsTop + rowsHeight + SectionGap
+private val totalHeight = bottomTop + BarHeight
+
+/**
+ * M1：标注层 + 解剖卡。
+ *
+ * 目的不是演示组件，而是把 margin / padding / gap 这些"负空间"画出来，
+ * 让规范里的数值和界面上的位置对上号。
+ */
+@Composable
+fun LayoutLabCards() {
+    var showSpacing by rememberSaveable { mutableStateOf(true) }
+    var showStructure by rememberSaveable { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        M3EContentCard(
+            title = "解剖卡：间距落在哪",
+            description = "打开标注读数值，关掉标注看观感——页面上每一块空白都是可测量的",
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = showSpacing,
+                    onClick = { showSpacing = !showSpacing },
+                    label = { Text("间距标注") },
+                )
+                FilterChip(
+                    selected = showStructure,
+                    onClick = { showStructure = !showStructure },
+                    label = { Text("结构边界") },
+                )
+            }
+            AnatomyView(showSpacing = showSpacing, showStructure = showStructure)
+            Text(
+                "顶部灰带是状态栏安全区，这里用 24dp 模拟；真实高度由 WindowInsets 提供。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        MeasurementTable()
+    }
+}
+
+@Composable
+private fun AnatomyView(showSpacing: Boolean, showStructure: Boolean) {
+    val colors = MaterialTheme.colorScheme
+
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val width = maxWidth
+
+        Box(Modifier.fillMaxWidth().height(totalHeight)) {
+            Column(Modifier.fillMaxSize()) {
+                // 安全区：不属于应用内容，放在 margin 之外
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(SafetyHeight)
+                        .background(colors.surfaceContainerLow),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Text(
+                        "safety region",
+                        Modifier.padding(start = 8.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+
+                Column(Modifier.fillMaxWidth().padding(horizontal = PageMargin)) {
+                    AnatomyBar("Top app bar")
+                    Spacer(Modifier.height(SectionGap))
+                    repeat(3) { index ->
+                        AnatomyRow(index + 1)
+                        if (index < 2) Spacer(Modifier.height(RowGap))
+                    }
+                    Spacer(Modifier.height(SectionGap))
+                    AnatomyBar("Navigation bar")
+                }
+            }
+
+            if (showStructure) {
+                MeasurementOverlay(
+                    modifier = Modifier.matchParentSize(),
+                    boxes = listOf(
+                        MeasureBox("app bar", top = SafetyHeight, height = BarHeight, start = PageMargin, end = PageMargin),
+                        MeasureBox("list item 1", top = rowsTop, height = RowHeight, start = PageMargin, end = PageMargin),
+                        MeasureBox("list item 2", top = rowsTop + RowHeight + RowGap, height = RowHeight, start = PageMargin, end = PageMargin),
+                        MeasureBox("list item 3", top = rowsTop + (RowHeight + RowGap) * 2, height = RowHeight, start = PageMargin, end = PageMargin),
+                        MeasureBox("bottom bar", top = bottomTop, height = BarHeight, start = PageMargin, end = PageMargin),
+                    ),
+                )
+            }
+
+            if (showSpacing) {
+                MeasurementOverlay(
+                    modifier = Modifier.matchParentSize(),
+                    marks = listOf(
+                        // 纵向：右侧一列，避免和左侧 margin 标注撞
+                        MeasureMark("24", MeasureAxis.Vertical, start = 0.dp, end = SafetyHeight, at = width - 18.dp),
+                        MeasureMark("64", MeasureAxis.Vertical, start = SafetyHeight, end = SafetyHeight + BarHeight, at = width - 18.dp),
+                        MeasureMark("16", MeasureAxis.Vertical, start = SafetyHeight + BarHeight, end = rowsTop, at = width - 18.dp),
+                        MeasureMark("72", MeasureAxis.Vertical, start = rowsTop, end = rowsTop + RowHeight, at = width - 18.dp),
+                        MeasureMark("8", MeasureAxis.Vertical, start = rowsTop + RowHeight, end = rowsTop + RowHeight + RowGap, at = width - 18.dp),
+                        MeasureMark("64", MeasureAxis.Vertical, start = bottomTop, end = totalHeight, at = width - 18.dp),
+                        // 横向：左右页面边距
+                        MeasureMark("16", MeasureAxis.Horizontal, start = 0.dp, end = PageMargin, at = rowsTop + RowHeight / 2, side = LabelSide.Right),
+                        MeasureMark("16", MeasureAxis.Horizontal, start = width - PageMargin, end = width, at = rowsTop + RowHeight / 2, side = LabelSide.Left),
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnatomyBar(title: String) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().height(BarHeight),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
+@Composable
+private fun AnatomyRow(index: Int) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().height(RowHeight),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(24.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape))
+            Spacer(Modifier.width(16.dp))
+            Column {
+                Text("列表项 $index", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    "icon 24 · gap 16 · 行高 72",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+private data class MeasurementItem(val no: Int, val name: String, val value: String)
+
+private val measurementItems = listOf(
+    MeasurementItem(1, "状态栏安全区（模拟）", "24dp"),
+    MeasurementItem(2, "Top app bar 高度", "64dp"),
+    MeasurementItem(3, "app bar → 首行间距", "16dp"),
+    MeasurementItem(4, "列表项左右内边距", "16dp"),
+    MeasurementItem(5, "列表项之间", "8dp"),
+    MeasurementItem(6, "列表项高度", "72dp"),
+    MeasurementItem(7, "icon → 文字", "16dp"),
+    MeasurementItem(8, "内容区左右 margin", "16dp"),
+    MeasurementItem(9, "Navigation bar 高度", "64dp"),
+    MeasurementItem(10, "手势条安全区", "由 insets 提供"),
+    MeasurementItem(11, "触控目标下限", "48×48dp"),
+    MeasurementItem(12, "卡片 / 列表项圆角", "12dp"),
+)
+
+@Composable
+private fun MeasurementTable() {
+    M3EContentCard(
+        title = "这张卡里能量到的 12 个值",
+        description = "对照解剖卡看：哪一条是 margin，哪一条是 padding，哪一条是 gap",
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            measurementItems.forEach { item ->
+                Row(Modifier.fillMaxWidth()) {
+                    Text(
+                        "${item.no}. ${item.name}",
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        item.value,
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 412, heightDp = 1400)
+@Composable
+private fun LayoutLabPreview() {
+    M3ETheme {
+        Column(Modifier.fillMaxSize().padding(20.dp)) {
+            LayoutLabCards()
+        }
+    }
+}

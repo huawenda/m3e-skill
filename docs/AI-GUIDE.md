@@ -16,7 +16,7 @@
 | 3 | API 签名与坑 | `references/m3e-api-signatures.md` | 编译报错、参数不确定时 |
 | 4 | 主题 / 颜色 / 高程规则 | `references/design-tokens.md` | 涉及颜色、surfaceTint、高程时 |
 | 5 | 官方原文 | `docs/official/latest/md/<slug>.md` | 前四步都没答案，或要引用原话 |
-| 6 | 可运行示例 | `app/.../ui/sections/*.kt` | 想知道「正确写法长什么样」 |
+| 6 | 可运行示例 | `app/.../ui/lab/*.kt` | 想知道「正确写法长什么样」 |
 | 7 | 布局自查 | `docs/LAYOUT-CHECKLIST.md` | 写完一屏、提交前逐条过 | |
 
 ## 2. 必读的三条硬规则
@@ -42,16 +42,15 @@
 | 小按钮 `contentPadding` 24dp | 16dp | 官方：24dp 已停推 |
 | `Text("...")` 里塞业务文案 | `stringResource(R.string.x)` | 库资源 id 是动态分配的 |
 
-## 4. 写一个区块的标准步骤
+## 4. 给实验台加一张卡的标准步骤
 
-以「新增一个 Chip 演示区块」为例：
+App 已改为纯实验台（`ui/LayoutLabApp.kt`），没有注册表，也没有组件 gallery。
 
-1. **查状态**：`components-catalog.md` → Chips 一节，确认只剩 `Filter` / `Input`。
-2. **查规格**：`recipes/selection.md` §6.4，确认高度 32dp、不要手动拉高。
-3. **看示例**：`app/.../sections/InputCards.kt` 里 `M3EFilterChipRow` 的用法。
-4. **写代码**：状态放 Section 内（`remember`），组件只接收 `selectedIds` + `onToggle`。
-5. **注册**：`SectionRegistry` 加一条 `SectionSpec(key, title, note) { XxxCards() }`。
-6. **验证**：`./gradlew assembleDebug`，然后 `adb install -r -d` 装到真机看效果。
+1. **查状态**：`components-catalog.md` 确认组件没被停推。
+2. **查规格**：对应的 `recipes/*.md`，确认尺寸与间距取值。
+3. **看示例**：`app/.../ui/lab/LayoutLabCards.kt` 里解剖卡的写法。
+4. **写卡片**：一张卡只讲一件事；需要标注时复用 `MeasurementOverlay`。
+5. **验证**：`./gradlew assembleDebug`，装到模拟器，拖窗口跨 600 / 840 看变化。
 
 ## 5. 自检清单（提交前逐条过）
 
