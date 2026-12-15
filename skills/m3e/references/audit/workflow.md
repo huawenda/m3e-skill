@@ -102,34 +102,21 @@ rg -n "Text\\(\\s*\\"" --glob "*.kt"
 
 ## 5. 报告输出
 
-### 汇总
+直接复制 `report-template.md` 填写。报告必须包含：
 
-| 级别 | 数量 | 结论 |
-| --- | --- | --- |
-| Blocker | n | 是否阻塞发布 |
-| Major | n | 主要偏差领域 |
-| Minor | n | 打磨项 |
+- **头部**：项目、目标版本线、审计范围 / 类型、知识基线、日期、验证方式；
+- **汇总**：Blocker / Major / Minor 数量、一句话结论、已执行的检查域；
+- **发现列表**：ID、级别、位置（`file:line` 或 Preview / 截图描述）、问题与证据、影响、修复建议、
+  依据（条目 ID + 引用章节）；
+- **未覆盖 / 待确认**：列原因，不把未验证写成「通过」；
+- **修复建议顺序**：先 Blocker，再高影响 Major，最后 Minor 与持续治理。
 
-一句话结论：是否达到 M3E 设计规范（注明目标版本线与审计范围）。
-
-### 发现列表
+示例条目（真实审计时替换为实际发现）：
 
 | ID | 级别 | 位置 | 问题与证据 | 影响 | 修复建议 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- |
 | COL-01 | Major | `ui/home/HomeScreen.kt:42` | 直接使用 `Color(0xFF...)` 作为强调色 | 深色主题下对比度不足，且脱离主题 token | 改用 `MaterialTheme.colorScheme.primary` | `../design/decision-guide.md` §2.2 |
 | LAYOUT-01 | Major | `MainActivity.kt:18` | 用 `LocalConfiguration.screenWidthDp` 判断断点 | 多窗口 / 折叠屏下布局错误 | 改用 `currentWindowAdaptiveInfoV2()` | `recipes/foundations.md` §1 |
-
-（以上两行为示例，审计时替换为真实发现。）
-
-### 未覆盖 / 待确认
-
-列出因权限、缺少运行环境、无法查看视觉稿等原因未验证的条目，不要遗漏或写成「通过」。
-
-### 修复建议顺序
-
-1. 先修 Blocker（主题 / 版本 / 无障碍 / 布局失效）。
-2. 再修高影响 Major（淘汰组件批量替换、断点与 canonical 布局、硬编码颜色）。
-3. 最后处理 Minor 与持续治理（CI 校验、preview 覆盖、组件库收敛）。
 
 ## 6. 审计边界
 

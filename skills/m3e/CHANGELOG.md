@@ -4,6 +4,29 @@ All notable changes to this skill are documented here. The format is based on
 [Semantic Versioning](https://semver.org/lang/zh-CN/) and the skill follows the
 `MAJOR.MINOR.PATCH` scheme described in `PUBLISH.md`.
 
+## [1.11.0] - 2026-12-15
+
+### Added
+- **Page patterns (`references/design/page-patterns.md`)** — common screen archetypes
+  (list-detail, supporting pane, feed, dashboard/home, settings/form, search, onboarding/auth,
+  loading/empty/error states, media/carousel) with layout, navigation, component, color,
+  typography, motion, pitfalls, audit IDs and reference links; canonical vs composed patterns
+  are labelled explicitly.
+- **Audit report template (`references/audit/report-template.md`)** — copy-ready report skeleton
+  (scope, summary, findings, unverified items, fix order); `references/audit/workflow.md` now links
+  to it instead of duplicating the full template.
+- **Heuristic scanner (`scripts/audit_compose.py`)** — read-only, standard-library Python scanner
+  for Compose projects that reports candidate findings by checklist rule IDs (theme entry, removed /
+  retired APIs, hardcoded colors / strings / fontSize, surfaceTint, RTL left/right, screenWidthDp,
+  dynamic-color SDK gate, icon dependencies, extended icons) with `md`/`json` output, `--rules`
+  filtering and `--fail-on` threshold.
+
+### Changed
+- `SKILL.md` (v1.11.0): design/audit workflow and resources now include page patterns, report
+  template and the scanner; READMEs updated (English + Chinese).
+- `tools/audit.py`: requires the new files, checks `references/design/page-patterns.md` official-source header and
+  that the packaged zip includes `scripts/audit_compose.py`.
+
 ## [1.10.0] - 2026-12-15
 
 ### Added

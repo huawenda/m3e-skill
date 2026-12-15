@@ -3,7 +3,7 @@ name: m3e
 license: Apache-2.0
 compatibility: Requires a Jetpack Compose project. Targets material3 1.5.0 (stable, 2026-11-18) or the latest 1.6.0-alpha02 (opt-in); Compose core 1.13.1 stable / 1.14.0-alpha02. The 1.4.0 line works with the partial-Expressive fallback described in references/version-baseline.md. Knowledge baseline 2026-12-08.
 metadata:
-  version: "1.10.0"
+  version: "1.11.0"
   baseline: "2026-12-08"
   upstream: "compose-material3 1.5.0 (stable) / 1.6.0-alpha02; compose core 1.13.1 / 1.14.0-alpha02"
 description: "Material Design 3 Expressive (M3E) design system skill for Android Jetpack Compose. This skill should be used when building Android UI with Material 3 / Material 3 Expressive design language, including theming (color schemes, typography, shapes, motion), component implementation (buttons, cards, navigation, FAB, floating toolbar, button group, etc.), and design guidance (when to use which component, M3 vs M3E differences, expressive design principles). Covers both M3E (the evolution released 2025, targeting Android 16) and baseline M3 (many components only have M3 specs). Knowledge baseline 2026-12-08: material3 1.5.0 stable / 1.6.0-alpha02 pre-release; compose core 1.13.1 / 1.14.0-alpha02. Triggers on requests like Material 3 Expressive, M3E, MD3E, Material Design 3, M3 theme, MaterialExpressiveTheme, Compose Material 3 component, or when designing/building Android UI that should follow Google Material design guidelines. Also triggers on reviews/audits of Compose UI for M3E compliance."
@@ -162,11 +162,10 @@ Follow these steps when building or modifying Material UI:
    (scaffold, breakpoints, panes, spacing, canonical layouts) live in `references/recipes/layout.md`;
    RTL, interaction and a11y baselines live in `references/recipes/foundations.md`. The raw site
    mirror was folded into these files and removed.
-9. **Design & audit** — To design a screen, read `references/design/principles.md` then
-   `references/design/decision-guide.md`. To review/audit an existing Compose project (read-only by
-   default), follow `references/audit/workflow.md` and check items in `references/audit/checklist.md`
-   (`VER / THEME / COL / TYPE / SHAPE / MOTION / LAYOUT / COMP / STATE / CONTENT / A11Y / RTL-*`),
-   reporting each finding with rule ID, severity and evidence (`file:line` / preview).
+9. **Design & audit** — For screens read `references/design/principles.md`,
+   `references/design/decision-guide.md` and `references/design/page-patterns.md`. For audits (read-only),
+   follow `references/audit/workflow.md`, `references/audit/checklist.md` (`VER…RTL-*` rule IDs) and
+   `references/audit/report-template.md`; heuristic static pass: `scripts/audit_compose.py <dir>`.
 
 ### Standard theme scaffold
 
@@ -209,12 +208,13 @@ the HCT variant (`tonalspot` = M3 baseline, `expressive`, `vibrant`, …); `--co
 
 Only open these when the workflow above points to them — they are large and not needed every turn.
 
-- `references/design/` — **Design guidance**: `references/design/principles.md` (8 principles, 7 expressive tactics,
-  review questions, anti-patterns) and `references/design/decision-guide.md` (intent → color role / type slot / shape /
-  motion / component / layout decisions). Use when designing or reviewing a screen.
+- `references/design/` — **Design guidance**: `references/design/principles.md` (8 principles, 7 expressive tactics),
+  `references/design/decision-guide.md` (intent → token/component decisions), `references/design/page-patterns.md`
+  (list-detail, supporting pane, feed, form, search, states, ...). Use when designing or reviewing a screen.
 - `references/audit/` — **Design audit**: `references/audit/workflow.md` (scope → static scan → screen walkthrough →
-  report template) and `references/audit/checklist.md` (`VER/THEME/COL/TYPE/SHAPE/MOTION/LAYOUT/COMP/STATE/CONTENT/A11Y/RTL-*`
-  items with severity, pass criteria and verification method). Read-only by default.
+  report), `references/audit/checklist.md` (`VER/THEME/COL/TYPE/SHAPE/MOTION/LAYOUT/COMP/STATE/CONTENT/A11Y/RTL-*`
+  items: severity, pass criteria, verification), `references/audit/report-template.md`; heuristic scanner:
+  `scripts/audit_compose.py <dir>`. Read-only by default.
 - `references/recipes/` — **Implementation specs, code-first.** One file per component family:
   variant inventory (including retired ones, marked ⚠️), exact `*Tokens.kt` values, color/shape/
   state matrices, runnable snippets, accessibility rules and traps. Start at `recipes/INDEX.md`;

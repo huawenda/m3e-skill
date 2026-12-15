@@ -145,7 +145,10 @@ required = [
     'scripts/generate_theme.py', 'scripts/install_skill.py',
     'references/layout-checklist.md',
     'references/design/principles.md', 'references/design/decision-guide.md',
+    'references/design/page-patterns.md',
     'references/audit/checklist.md', 'references/audit/workflow.md',
+    'references/audit/report-template.md',
+    'scripts/audit_compose.py',
 ]
 for path in required:
     check(f'exists: {path}', os.path.exists(path))
@@ -160,6 +163,7 @@ for path in ('tools/package_skill.py', 'tools/check_links.py', 'tools/audit.py',
 for rel in ('references/recipes/icons.md', 'references/recipes/shapes.md',
             'references/migration-m2-m3.md',
             'references/design/principles.md', 'references/design/decision-guide.md',
+            'references/design/page-patterns.md',
             'references/audit/checklist.md', 'references/audit/workflow.md'):
     head = read(rel)[:2000]
     check(f'{rel}: cites official sources in header',
@@ -251,6 +255,7 @@ else:
         check('zip has design-tokens.md', has('references/design-tokens.md'))
         check('zip has layout-checklist.md', has('references/layout-checklist.md'))
         check('zip has generate_theme.py', has('scripts/generate_theme.py'))
+        check('zip has audit_compose.py', has('scripts/audit_compose.py'))
         check('zip ships no maintenance scripts', not any(
             n.endswith(('/audit.py', '/audit_run.py', '/package_skill.py',
                         '/check_links.py', '/check_upstream.py'))

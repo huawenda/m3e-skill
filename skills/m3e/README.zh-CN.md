@@ -31,8 +31,9 @@ Material 3 Expressive 是 Google 于 2025 年推出的 Material Design 3 演进�
 ## 功能特性
 
 - **设计指南与审计**：`references/design/` 把 8 条设计原则与 7 大表现力战术整理成可操作的
-  决策指南（意图 → 颜色角色 / 字阶 / 形状 / 动效 / 组件 / 布局）；`references/audit/` 提供分域审计
-  清单（条目 ID、严重级别、判定标准、验证方式）以及只读审计流程与报告模板，可通用于任意 Compose 项目
+  决策指南（意图 → 颜色角色 / 字阶 / 形状 / 动效 / 组件 / 布局）与常用页面模式（列表-详情、信息流、
+  表单、搜索、状态页等）；`references/audit/` 提供分域审计清单（条目 ID、严重级别、判定标准、
+  验证方式）、只读审计流程与报告模板；`scripts/audit_compose.py` 可对任意 Compose 项目做启发式静态扫描
 - **实现规格（`references/recipes/`）**：按组件家族组织的代码化规格——变体全集（含已淘汰项）、
   从 `*Tokens.kt` 取的精确数值、颜色/形状/状态矩阵与可运行片段。官方页面的测量数据都在插图里，
   这一层补的正是"真正要填进代码的数字"
@@ -152,10 +153,12 @@ m3e/
 │   ├── version-baseline.md           # 版本矩阵、功能门槛、1.5.0 线变动（2026-12-08）
 │   ├── design/                       # 设计指南
 │   │   ├── principles.md             # 8 原则、7 大表现力战术、设计流程、评审四问、反模式
-│   │   └── decision-guide.md         # 意图 → 颜色/排版/形状/动效/组件/布局决策表
+│   │   ├── decision-guide.md         # 意图 → 颜色/排版/形状/动效/组件/布局决策表
+│   │   └── page-patterns.md          # 页面模式：列表-详情/支撑面板/信息流/表单/搜索/状态页…
 │   ├── audit/                        # 设计审计
 │   │   ├── checklist.md              # 分域审计条目：ID / 级别 / 判定标准 / 验证方式
-│   │   └── workflow.md               # 审计流程、分级、证据要求与报告模板
+│   │   ├── workflow.md               # 审计流程、分级、证据要求
+│   │   └── report-template.md        # 可直接复制的审计报告模板
 │   ├── recipes/                      # 实现规格 —— 唯一权威来源
 │   │   ├── INDEX.md                  # 状态图例（✅/⚠️/🧪/🚫）、数据优先级、覆盖进度
 │   │   ├── buttons.md                # 5 样式 × 5 尺寸 × 2 形状 + 4 种 toggle + 分割按钮
@@ -197,6 +200,7 @@ m3e/
 │       └── Shape.kt                  # 8 档形状规格模板
 └── scripts/
     ├── generate_theme.py             # 种子色 → 完整 Compose 主题
+    ├── audit_compose.py              # Compose 项目启发式设计规范扫描（只读）
     └── install_skill.py              # 安装到 skills 目录（可让 AI 直接执行）
 ```
 
