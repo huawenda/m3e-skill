@@ -27,11 +27,16 @@ Material 3 Expressive is Google's 2025 evolution of Material Design 3, featuring
 This skill covers **both M3E and baseline M3** — many components only have M3 specs, so the skill uses M3E where available and falls back to M3 otherwise.
 
 **Knowledge baseline: 2026-12-08.** Full M3E component set requires `material3` **1.5.0**
-(**stable since 2026-11-18**) or the latest pre-release **1.6.0-alpha01** (opt-in); the older
+(**stable since 2026-11-18**) or the latest pre-release **1.6.0-alpha02** (opt-in); the older
 **1.4.0** line ships M3 + MotionScheme + partial Expressive only.
 
 ## Features
 
+- **Design guidance & audit**: `references/design/` turns the 8 design principles and 7 expressive
+  tactics into actionable decisions (intent → color role / type slot / shape / motion / component /
+  layout); `references/audit/` provides a domain-based audit checklist (rule IDs, severity, pass
+  criteria, verification method) plus a read-only audit workflow and report template — usable on any
+  Compose project
 - **Implementation specs (`references/recipes/`)**: code-first spec per component family — every
   variant including the retired ones, exact values lifted from `*Tokens.kt`, color / shape / state
   matrices and runnable snippets. The official pages keep their measurements inside images, so
@@ -175,6 +180,12 @@ m3e/
 │   │   └── foundations.md            # Breakpoints / RTL / interaction / a11y baseline
 │   ├── api-index.md                  # Official API index: 386 entries + design-page mapping
 │   ├── version-baseline.md           # Version matrix, feature gates, 1.5.0 churn (2026-12-08)
+│   ├── design/                       # Design guidance
+│   │   ├── principles.md             # 8 principles, 7 expressive tactics, design flow, review questions
+│   │   └── decision-guide.md         # Intent → color / type / shape / motion / component / layout decisions
+│   ├── audit/                        # Design audit
+│   │   ├── checklist.md              # Rule IDs by domain: severity, pass criteria, verification
+│   │   └── workflow.md               # Audit workflow, severity, evidence rules, report template
 │   ├── m3e/                          # Curated M3E notes (5 zh + 5 en mirrors, verified 2026-10-23)
 │   │   ├── design-system.md          # Theming, dynamic color, system UI (+ design-system.en.md)
 │   │   ├── color-typography-shape.md # Color / type / shape (+ color-typography-shape.en.md)
@@ -228,6 +239,11 @@ After installing the skill, just ask your AI assistant naturally. The skill auto
 > "What are the M3E color roles and when to use each?"
 > "What's the difference between M3 and M3E motion system?"
 > "Which shape should I use for a FAB?"
+> "Plan the hierarchy and component selection for this screen using M3E design principles"
+
+**Design audit:**
+> "Audit my Compose project against the M3E design spec and produce a severity-ranked report"
+> "Check this screen for layout, accessibility, and retired-component issues"
 
 **Migration:**
 > "Migrate my app from MaterialTheme to MaterialExpressiveTheme"

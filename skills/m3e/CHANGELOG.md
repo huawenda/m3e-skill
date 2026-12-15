@@ -4,6 +4,24 @@ All notable changes to this skill are documented here. The format is based on
 [Semantic Versioning](https://semver.org/lang/zh-CN/) and the skill follows the
 `MAJOR.MINOR.PATCH` scheme described in `PUBLISH.md`.
 
+## [1.10.0] - 2026-12-15
+
+### Added
+- **Design guidance (`references/design/`)** — `references/design/principles.md` (8 design principles, 7 expressive
+  tactics, design flow, review questions, anti-patterns) and `references/design/decision-guide.md` (intent → color
+  role / type slot / shape / motion / component / layout decisions), so the skill guides screen
+  design and review, not just component implementation.
+- **Design audit (`references/audit/`)** — `references/audit/checklist.md` with rule IDs across 12 domains
+  (`VER / THEME / COL / TYPE / SHAPE / MOTION / LAYOUT / COMP / STATE / CONTENT / A11Y / RTL-*`:
+  severity, pass criteria, verification method, sources, common false positives) and `references/audit/workflow.md`
+  (read-only audit flow: scope → static scan → screen walkthrough → severity/evidence → report
+  template), reusable on any Compose project.
+- `SKILL.md`: new design/audit workflow step and resource entries; `description` now triggers on
+  reviews/audits of Compose UI for M3E compliance.
+- `references/recipes/INDEX.md`: pointer to the design and audit entry points.
+- `tools/audit.py`: requires the new design/audit files, checks their official-source headers and
+  that the audit checklist covers all 12 domains; READMEs updated.
+
 ## [1.9.1] - 2026-12-15
 
 ### Changed

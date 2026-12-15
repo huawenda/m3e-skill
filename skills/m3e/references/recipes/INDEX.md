@@ -7,6 +7,9 @@
 `androidx.compose.material3.tokens` 里的常量是精确、可编译的。所以这里的数值一律取自
 `*Tokens.kt`，规范页只贡献设计意图、颜色语义、无障碍要求和淘汰声明。
 
+> 设计指导与审计入口：`../design/principles.md`、`../design/decision-guide.md`、
+> `../audit/checklist.md`、`../audit/workflow.md`。
+
 | 维度 | 旧镜像的做法 | 现在的做法 |
 | --- | --- | --- |
 | 形态 | 人读的规范描述（图片 + 散文） | 实现规格：枚举、数值表、可运行代码 |

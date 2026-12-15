@@ -144,6 +144,8 @@ required = [
     'assets/templates/Type.kt', 'assets/templates/Shape.kt',
     'scripts/generate_theme.py', 'scripts/install_skill.py',
     'references/layout-checklist.md',
+    'references/design/principles.md', 'references/design/decision-guide.md',
+    'references/audit/checklist.md', 'references/audit/workflow.md',
 ]
 for path in required:
     check(f'exists: {path}', os.path.exists(path))
@@ -156,7 +158,9 @@ for path in ('tools/package_skill.py', 'tools/check_links.py', 'tools/audit.py',
 # Files added in 1.9.0 must cite their official sources — every claim in them
 # is expected to be traceable to developer.android.com / m3.material.io.
 for rel in ('references/recipes/icons.md', 'references/recipes/shapes.md',
-            'references/migration-m2-m3.md'):
+            'references/migration-m2-m3.md',
+            'references/design/principles.md', 'references/design/decision-guide.md',
+            'references/audit/checklist.md', 'references/audit/workflow.md'):
     head = read(rel)[:2000]
     check(f'{rel}: cites official sources in header',
           ('developer.android.com' in head) or ('m3.material.io' in head))
@@ -183,6 +187,10 @@ signatures = read('references/m3e-api-signatures.md')
 # The literal below matches Chinese prose inside a doc on purpose — do not translate it.
 check('m3e-api-signatures: records that SplitButton does not exist',
       '没有 `SplitButton` 这个 composable' in signatures)
+audit_checklist = read('references/audit/checklist.md')
+for domain in ('VER-', 'THEME-', 'COL-', 'TYPE-', 'SHAPE-', 'MOTION-',
+               'LAYOUT-', 'COMP-', 'STATE-', 'CONTENT-', 'A11Y-', 'RTL-'):
+    check(f'audit checklist covers {domain}*', domain in audit_checklist)
 
 # ------------------------------------------------------- recipes coverage ---
 recipes_dir = 'references/recipes'

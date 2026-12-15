@@ -3,10 +3,10 @@ name: m3e
 license: Apache-2.0
 compatibility: Requires a Jetpack Compose project. Targets material3 1.5.0 (stable, 2026-11-18) or the latest 1.6.0-alpha02 (opt-in); Compose core 1.13.1 stable / 1.14.0-alpha02. The 1.4.0 line works with the partial-Expressive fallback described in references/version-baseline.md. Knowledge baseline 2026-12-08.
 metadata:
-  version: "1.9.1"
+  version: "1.10.0"
   baseline: "2026-12-08"
   upstream: "compose-material3 1.5.0 (stable) / 1.6.0-alpha02; compose core 1.13.1 / 1.14.0-alpha02"
-description: "Material Design 3 Expressive (M3E) design system skill for Android Jetpack Compose. This skill should be used when building Android UI with Material 3 / Material 3 Expressive design language, including theming (color schemes, typography, shapes, motion), component implementation (buttons, cards, navigation, FAB, floating toolbar, button group, etc.), and design guidance (when to use which component, M3 vs M3E differences, expressive design principles). Covers both M3E (the evolution released 2025, targeting Android 16) and baseline M3 (many components only have M3 specs). Knowledge baseline 2026-12-08: material3 1.5.0 stable / 1.6.0-alpha02 pre-release; compose core 1.13.1 / 1.14.0-alpha02. Triggers on requests like Material 3 Expressive, M3E, MD3E, Material Design 3, M3 theme, MaterialExpressiveTheme, Compose Material 3 component, or when designing/building Android UI that should follow Google Material design guidelines."
+description: "Material Design 3 Expressive (M3E) design system skill for Android Jetpack Compose. This skill should be used when building Android UI with Material 3 / Material 3 Expressive design language, including theming (color schemes, typography, shapes, motion), component implementation (buttons, cards, navigation, FAB, floating toolbar, button group, etc.), and design guidance (when to use which component, M3 vs M3E differences, expressive design principles). Covers both M3E (the evolution released 2025, targeting Android 16) and baseline M3 (many components only have M3 specs). Knowledge baseline 2026-12-08: material3 1.5.0 stable / 1.6.0-alpha02 pre-release; compose core 1.13.1 / 1.14.0-alpha02. Triggers on requests like Material 3 Expressive, M3E, MD3E, Material Design 3, M3 theme, MaterialExpressiveTheme, Compose Material 3 component, or when designing/building Android UI that should follow Google Material design guidelines. Also triggers on reviews/audits of Compose UI for M3E compliance."
 ---
 
 # Material Design 3 Expressive (M3E) Skills
@@ -40,7 +40,7 @@ specs. Prefer M3E APIs where available; fall back to M3 for components not yet u
 - Migrating from M2→M3 or M3→M3E (`MaterialExpressiveTheme`)
 - Answering questions about Material 3 / M3E specs (color roles, type scale, shape scale)
 - Designing expressive UI with new M3E components (FloatingToolbar, ButtonGroup, WideNavigationRail, etc.)
-- Reviewing UI for Material design compliance
+- Reviewing UI for Material design compliance / auditing an existing Compose project
 - Checking version gates / 1.5.0-line API churn (SplitButton, SearchBar, renames)
 
 ## Quick Reference: Key M3E APIs
@@ -146,7 +146,8 @@ Follow these steps when building or modifying Material UI:
    the **authoritative implementation spec** (every variant, exact token values, colors, shapes,
    runnable snippets). Otherwise consult `references/components-catalog.md` for the categorized
    list with M3/M3E tags; `references/m3e/components.md` for version-line status. Then use
-   `references/component-index.md` to jump to the source file, official sample and recipe section.5. **Apply design tokens** — Token values live in `references/design-tokens.md`. Access at runtime via
+   `references/component-index.md` to jump to the source file, official sample and recipe section.
+5. **Apply design tokens** — Token values live in `references/design-tokens.md`. Access at runtime via
    `MaterialTheme.colorScheme.*` / `.typography.*` / `.shapes.*` / `.motionScheme.*` (never
    `LocalMotionScheme`, removed in alpha27).
 6. **Start from official patterns** — `references/compose-patterns.md` has verified wiring for theme,
@@ -161,6 +162,11 @@ Follow these steps when building or modifying Material UI:
    (scaffold, breakpoints, panes, spacing, canonical layouts) live in `references/recipes/layout.md`;
    RTL, interaction and a11y baselines live in `references/recipes/foundations.md`. The raw site
    mirror was folded into these files and removed.
+9. **Design & audit** — To design a screen, read `references/design/principles.md` then
+   `references/design/decision-guide.md`. To review/audit an existing Compose project (read-only by
+   default), follow `references/audit/workflow.md` and check items in `references/audit/checklist.md`
+   (`VER / THEME / COL / TYPE / SHAPE / MOTION / LAYOUT / COMP / STATE / CONTENT / A11Y / RTL-*`),
+   reporting each finding with rule ID, severity and evidence (`file:line` / preview).
 
 ### Standard theme scaffold
 
@@ -203,44 +209,40 @@ the HCT variant (`tonalspot` = M3 baseline, `expressive`, `vibrant`, …); `--co
 
 Only open these when the workflow above points to them — they are large and not needed every turn.
 
+- `references/design/` — **Design guidance**: `references/design/principles.md` (8 principles, 7 expressive tactics,
+  review questions, anti-patterns) and `references/design/decision-guide.md` (intent → color role / type slot / shape /
+  motion / component / layout decisions). Use when designing or reviewing a screen.
+- `references/audit/` — **Design audit**: `references/audit/workflow.md` (scope → static scan → screen walkthrough →
+  report template) and `references/audit/checklist.md` (`VER/THEME/COL/TYPE/SHAPE/MOTION/LAYOUT/COMP/STATE/CONTENT/A11Y/RTL-*`
+  items with severity, pass criteria and verification method). Read-only by default.
 - `references/recipes/` — **Implementation specs, code-first.** One file per component family:
   variant inventory (including retired ones, marked ⚠️), exact `*Tokens.kt` values, color/shape/
-  state matrices, runnable snippets, accessibility rules and traps. The official spec pages hide
-  their measurement data inside images, so this layer carries the numbers that actually go into
-  code. Start at `recipes/INDEX.md` for coverage; `recipes/buttons.md` is the reference shape;
-  `recipes/icons.md` covers icon wiring (Material Symbols first), `recipes/shapes.md` the
-  M3E shape/morph system.
+  state matrices, runnable snippets, accessibility rules and traps. Start at `recipes/INDEX.md`;
+  `recipes/buttons.md` is the reference shape; `recipes/icons.md` covers icon wiring, `recipes/shapes.md`
+  the M3E shape/morph system.
 - `references/api-index.md` — **Official API index** (386 entries: 176 composables, 101 classes,
-  67 objects, 30 interfaces, 7 enums, 2 modifiers, 2 annotations, 1 type alias), scraped from the
-  official `package-summary` reference on 2026-11-17. Every composable carries its KDoc description
-  and the m3.material.io design page it belongs to. Use it to (a) check whether an API is covered,
-  (b) find which design spec an API maps to, (c) detect new APIs upstream. Implementation details are
-  not here — go to `references/recipes/`.
-- `references/compose-patterns.md` — Verified code patterns: theming, adaptive navigation,
-  floating toolbars, button groups, split buttons, search, loading, lists, motion, a11y.
-- `references/official-samples.md` — Map of the 49 official `*Samples.kt` files, `compose-samples`
-  apps, Now in Android, and the official docs; says which file to read for each component.
+  67 objects, 30 interfaces, 7 enums, 2 modifiers, 2 annotations, 1 type alias), scraped 2026-11-17;
+  each composable has its KDoc description and m3.material.io design-page mapping. Implementation
+  details live in `references/recipes/`.
+- `references/compose-patterns.md` — Verified code patterns: theming, adaptive navigation, floating
+  toolbars, button groups, split buttons, search, loading, lists, motion, a11y.
+- `references/official-samples.md` — Map of the 49 official `*Samples.kt` files, `compose-samples` apps, Now in Android, and the docs.
 - `references/component-index.md` — Component → source file → official sample → recipe section.
-  Use it whenever the question is "where is this implemented / how is it used / how should it look".
 - `references/m3e-api-signatures.md` — Source-verified signatures for 1.5.0-line components
-  (`MaterialExpressiveTheme`, 8-step `Shapes`, `MotionScheme`, `FloatingToolbar`, `ButtonGroup`,
-  `SplitButtonLayout`, `LoadingIndicator`, `Wavy*`, `ShortNavigationBar`, `ScrollField`, …).
+  (`MaterialExpressiveTheme`, 8-step `Shapes`, `MotionScheme`, `FloatingToolbar`, `ButtonGroup`, `SplitButtonLayout`, …).
 - `references/version-baseline.md` — Version matrix, feature gates, 1.5.0-line churn log (2026-12-08).
 - `references/migration-m2-m3.md` — Official M2→M3 migration: phased strategy, dependency wiring,
-  typography/shape mapping tables, component renamed/replaced/missing lists, Scaffold break.
-- `references/m3e/` — Curated latest M3E notes (verified 2026-10-23), Chinese primary with
-  English mirrors (`*.en.md`): `design-system.md`, `color-typography-shape.md`,
-  `motion-physics.md`, `components.md`, `compose-api.md`.
-- `references/compose-api-full.md` — Full `androidx.compose.material3` API reference (~8000 lines),
-  captured from the **1.4.0 stable line**. It has not been re-scraped for 1.5.0; for 1.5.0-line
-  signatures use `references/m3e-api-signatures.md` (source-verified) and fall back to this file
-  only for long-tail symbols that did not change.
-- `references/design-tokens.md` — All 48 color roles, type scale (15 base + 15 `*Emphasized`),
-  shape scale (M3 5 + M3E 3), motion system. Use for token values.
-- `references/components-catalog.md` — Component list by category with M3/M3E tags. Use to pick a
-  component.
+  typography/shape mapping tables, renamed/replaced/missing components, Scaffold break.
+- `references/m3e/` — Curated M3E notes (verified 2026-10-23), Chinese + English mirrors (`*.en.md`):
+  `design-system.md`, `color-typography-shape.md`, `motion-physics.md`, `components.md`, `compose-api.md`.
+- `references/compose-api-full.md` — Full `androidx.compose.material3` API reference (~8000 lines,
+  **1.4.0 stable line**). For 1.5.0-line signatures use `references/m3e-api-signatures.md`; fall back
+  here only for long-tail symbols that did not change.
+- `references/design-tokens.md` — 48 color roles, type scale (15 base + 15 `*Emphasized`), shape scale
+  (M3 5 + M3E 3), motion system. Use for token values.
+- `references/components-catalog.md` — Component list by category with M3/M3E tags.
 - `references/m3-vs-m3e-diff.md` — M3↔M3E differences, migration, I/O 2026 updates.
-- `references/expressive-design-tactics.md` — The 7 official M3E design tactics with examples.
+- `references/expressive-design-tactics.md` — 7 official M3E design tactics with examples.
 - `references/design-research.md` — HCT color science, variable fonts, motion/accessibility research.
 - `references/layout-checklist.md` — Self-check list for a finished Compose layout (backs `recipes/layout.md`).
 
@@ -249,8 +251,7 @@ Only open these when the workflow above points to them — they are large and no
 1. **Color as hierarchy** — Use color roles (primary/secondary/tertiary + containers + surface tones)
    for visual layers. M3E adds `*Fixed` roles that stay constant across light/dark.
 2. **Shape variety** — Mix rounded/pill/angular shapes to create tension and guide attention.
-3. **Spring-based motion** — Use spring physics; `MotionScheme.expressive()` for lively,
-   `MotionScheme.standard()` for subtle.
+3. **Spring-based motion** — `MotionScheme.expressive()` (lively) / `MotionScheme.standard()` (subtle).
 4. **Variable typography** — Use weight/size/color/spacing for editorial hierarchy.
 5. **Container grouping** — Group related content in surface-toned containers to reduce load.
 6. **Adaptive components** — Adapt to screen size (`WideNavigationRail` large, `NavigationBar` compact).

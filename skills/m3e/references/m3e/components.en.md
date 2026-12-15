@@ -11,7 +11,7 @@ To judge availability, first check which line it is on.
 ---
 
 > 📌 **Version policy**: this project tracks the newest usable lines —
-> `material3 = 1.5.0` (stable since 2026-11-18) for production, with `1.6.0-alpha01` available to
+> `material3 = 1.5.0` (stable since 2026-11-18) for production, with `1.6.0-alpha02` available to
 > preview unreleased changes — so all "1.5.0 line" components below **are in scope**.
 > See `../version-baseline.md`. §12 adoption advice already reflects this.
 
