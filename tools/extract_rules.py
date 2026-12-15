@@ -2,6 +2,10 @@
 
 The mirror is mostly images + captions. This pulls out what survives losing the
 images: Do/Don't/Caution/Note callouts, requirement sentences, tables.
+
+Usage:
+    python tools/extract_rules.py <file.md> [...]
+    python tools/extract_rules.py --all <mirror-dir> <out.json>
 """
 import json
 import re

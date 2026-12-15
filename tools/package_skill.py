@@ -13,10 +13,9 @@ and drop the resulting ``m3e/`` folder straight into their skills directory:
         └── scripts/
 
 Only what the skill needs at run time is packaged. Repository-maintenance files
-(``audit_run.py``, ``CONTRIBUTING.md``, ``PUBLISH.md``, the packager itself and
-the maintenance helpers ``extract_rules.py`` / ``grab_tokens.py`` / ``check_links.py``) are
-excluded; ``README.md`` / ``CHANGELOG.md`` / ``LICENSE`` are kept for
-attribution and version history.
+and scripts live outside the skill folder in `tools/`, so they are never part
+of the archive by construction. `README.md` / `CHANGELOG.md` / `LICENSE` are
+kept for attribution and version history.
 
 Every archive entry uses a forward slash. Windows PowerShell's
 ``Compress-Archive`` writes backslashes instead, which the ZIP specification
@@ -24,8 +23,8 @@ forbids: on macOS/Linux the tree then extracts as one flat pile of files whose
 names contain literal ``\\`` characters.
 
 Usage:
-    python scripts/package_skill.py
-    python scripts/package_skill.py --source . --out ../dist --name m3e
+    python tools/package_skill.py
+    python tools/package_skill.py --out dist --name m3e
 """
 
 import argparse
@@ -36,6 +35,9 @@ import zipfile
 from pathlib import Path
 
 DEFAULT_NAME = 'm3e'
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_SOURCE = REPO_ROOT / 'skills' / 'm3e'
+DEFAULT_OUT = REPO_ROOT / 'dist'
 
 # Whitelist: only these ship. Everything else in the working tree (VCS data,
 # local source checkouts, scratch dirs, maintenance scripts) is ignored by
@@ -49,13 +51,16 @@ EXCLUDE_DIRS = {'.git', '.github', '.idea', '.vscode', '__pycache__',
 EXCLUDE_FILES = {'.gitignore', '.gitattributes', '.DS_Store', 'Thumbs.db'}
 EXCLUDE_PATTERNS = ('*.pyc', '*.pyo', '*.zip')
 
-# Kept in the repo, but end users don't need it (repo maintenance tooling).
+# Kept out of the package even if someone places a maintenance script back in
+# the skill folder by mistake.
 EXCLUDE_RELATIVE = {
     'scripts/package_skill.py',
-    'scripts/extract_rules.py',
-    'scripts/grab_tokens.py',
     'scripts/check_links.py',
     'scripts/check_upstream.py',
+    'scripts/extract_rules.py',
+    'scripts/grab_tokens.py',
+    'audit_run.py',
+    'audit.py',
 }
 
 
@@ -81,8 +86,10 @@ def iter_skill_files(root: Path):
 
 def main():
     ap = argparse.ArgumentParser(description='Package the m3e skill into a distributable zip.')
-    ap.add_argument('--source', default='.', help='skill source directory (default: current directory)')
-    ap.add_argument('--out', default='dist', help='output directory for the zip (default: dist/)')
+    ap.add_argument('--source', default=str(DEFAULT_SOURCE),
+                    help='skill source directory (default: <repo>/skills/m3e)')
+    ap.add_argument('--out', default=str(DEFAULT_OUT),
+                    help='output directory for the zip (default: <repo>/dist)')
     ap.add_argument('--name', default=DEFAULT_NAME, help='skill folder name used inside the archive')
     args = ap.parse_args()
 

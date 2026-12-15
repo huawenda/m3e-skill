@@ -10,8 +10,8 @@ from data instead of memory.
 Maintenance tooling — excluded from the packaged skill.
 
 Usage:
-    python scripts/check_upstream.py            # online check
-    python scripts/check_upstream.py --offline  # only re-check the docs vs the recorded pins
+    python tools/check_upstream.py            # online check
+    python tools/check_upstream.py --offline  # only re-check the docs vs the recorded pins
 """
 
 import argparse
@@ -26,8 +26,9 @@ try:
 except AttributeError:  # pragma: no cover
     pass
 
-ROOT = Path(__file__).resolve().parent.parent
-BASELINE = ROOT / "references" / "version-baseline.md"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SKILL_ROOT = REPO_ROOT / "skills" / "m3e"
+BASELINE = SKILL_ROOT / "references" / "version-baseline.md"
 
 METADATA_URL = ("https://dl.google.com/android/maven2/{group_path}/{artifact}/"
                 "maven-metadata.xml")

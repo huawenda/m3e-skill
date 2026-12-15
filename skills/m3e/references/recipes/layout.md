@@ -406,4 +406,4 @@ val paneSpacer = 24.dp
 - bottom sheet 作 docked pane：`containers.md`
 - RTL、手势、无障碍基线：`foundations.md`
 - 间距 token 的背景：`design-tokens.md` §6.1
-- 写完一屏逐条自查：`docs/LAYOUT-CHECKLIST.md`
+- 写完一屏逐条自查：`references/layout-checklist.md`

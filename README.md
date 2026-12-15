@@ -1,112 +1,78 @@
-# M3E 参照工程
+# m3e-skill
 
-写 Material 3 Expressive 代码时的**参照系**：一套可被 AI 检索的规则（skill）、一份可 diff 的官方文档快照、
-一个可运行可抄的示例 App。
+AI agent skill for **Material Design 3 Expressive (M3E)** on Android Jetpack Compose.
 
-> 这不是一个对外发布的组件库。这里的 `m3e-core` / `m3e-components` 是示例 App 的实现分层，
-> 不承诺 API 稳定性，也不发版。
+The skill is a self-contained folder: [`skills/m3e/`](skills/m3e/). Everything else in this
+repository is maintenance material and is not part of the installable skill.
 
-## 三件资产
+## Install
 
-| 资产 | 职责 | 位置 |
-|---|---|---|
-| **规则** | 组件选型、尺寸、常见错误，带官方出处与快照日期 | `skills/m3e/references/` |
-| **事实** | 官网正文离线快照，可全文检索、可 diff | `docs/official/latest/md/` |
-| **参照实现** | 布局实验台：六张卡把间距、pane、栅格、密度、触控目标画出来 | `app/src/main/java/.../ui/lab/` |
+The full installation guide is in [`skills/m3e/README.md`](skills/m3e/README.md)
+(Chinese: [`skills/m3e/README.zh-CN.md`](skills/m3e/README.zh-CN.md)).
 
-三者关系：**规则引用事实，示例证明规则**。AI 写代码时先查规则，拿不准再查事实，最后对照示例。
+Quick start — copy the skill folder to your assistant's skills directory:
 
-## 怎么用（给 AI 的入口）
+```bash
+# Claude Code (project-level: .claude/skills/m3e/)
+cp -r skills/m3e ~/.claude/skills/m3e
+```
 
-见 [`docs/AI-GUIDE.md`](docs/AI-GUIDE.md)：检索顺序、必读文件、常见错误黑名单。
+Or run the installer script:
 
-人看的话，最短路径是：
+```bash
+python skills/m3e/scripts/install_skill.py --assistant claude --home
+```
 
-1. `app/` 里找同名 section，看它怎么写的
-2. 不确定尺寸/是否停推 → `skills/m3e/references/components-catalog.md`
-3. 不确定 API 签名 → `references/m3e-api-signatures.md`
-4. 官方原文 → `docs/official/latest/md/<slug>.md`
+Or use a release package: unpack `m3e.zip` and drop the `m3e/` folder into your skills directory.
 
-## 模块结构
+## Repository layout
 
 ```
-├── m3e-core/          主题：M3ETheme（expressive 配色 + MotionScheme.expressive）
-├── m3e-components/    示例内部组件：ContentCard / SectionGroup / ToggleButtonGroup / FilterChipRow / SettingRow
-├── app/               Layout 实验台（单页，无导航）
+m3e-skill/
+├── skills/m3e/          # the shippable skill (SKILL.md + references/ + assets/ + scripts/)
+├── tools/               # maintainer scripts (links check, audit, packaging, doc sync)
 ├── docs/
-│   ├── AI-GUIDE.md    给 AI 的操作说明（先读这个）
-│   ├── ARCHITECTURE.md 架构与演进记录
-│   ├── LAYOUT-CHECKLIST.md 布局自查清单（写完一屏逐条过）
-│   ├── LAYOUT-LAB.md   Layout 实验台开发文档（间距可见化）
-│   └── official/      官网正文快照（md 可检索，json 不入库）
-├── tools/sync-docs/   官方文档同步脚本：拉最新快照 + 输出 diff
-├── skills/m3e/       规则本体（独立技能目录，不依赖任何 agent 私有目录）
-└── AGENTS.md          给任意 agent 的入口（真源路径 + 必读顺序）
+│   ├── official/        # m3.material.io snapshot used as the source of truth
+│   ├── audit/           # verification logs against official snapshots
+│   └── REFACTORING.md   # repository restructuring plan and record
+└── .github/workflows/   # skill checks on push / PR
 ```
 
-依赖方向：`app → m3e-components → m3e-core`。
+Boundary rules:
 
-## 版本栈
+- Nothing inside `skills/m3e/` may reference files outside the skill folder.
+- Files that ship in the release zip come only from `skills/m3e/`.
+- `docs/official/` and `tools/` are maintenance-only; they never enter the package.
 
-| 项 | 版本 | 说明 |
-|---|---|---|
-| `androidx.compose.material3` | **1.5.0** | M3E 稳定线（2026-11-18 转正） |
-| AGP | 9.1.0 | 内置 Kotlin 支持：**不要再加** `org.jetbrains.kotlin.android`，否则报 "extension already registered with that name" |
-| Gradle | 9.3.1 | AGP 9.1 强制要求 ≥ 9.3.1 |
-| Kotlin | 2.2.0（AGP 内置） | 只额外应用 `org.jetbrains.kotlin.plugin.compose` |
-| compileSdk / targetSdk | 37（`compileSdkMinor = 0`） | runtime 1.12 要求编译到 API 37；JitPack/CI 上只有 `android-37.0`，故显式声明 minor |
-| minSdk | 24 | |
+## Maintenance
 
-> 版本是绑死的：material3 1.5.0 → compose runtime 1.12 → compileSdk 37 + AGP 9.1。
-> 降到 compileSdk 36 / AGP 8.x 就得把 material3 降到 1.4.0，`WideNavigationRail`、`ButtonGroup`、
-> `SplitButtonLayout`、`ShortNavigationBar` 全部没有。
-
-## 运行
+Run from the repository root:
 
 ```bash
-export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
-./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest      # 注册表约束 + 选中逻辑纯函数
-./gradlew lintDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+python tools/check_links.py          # every *.md reference resolves inside skills/m3e/
+python tools/package_skill.py        # build dist/m3e.zip
+python tools/audit.py                # self-audit (frontmatter, required files, zip contents)
+python tools/sync-docs/sync.py       # refresh docs/official/latest from m3.material.io
+python tools/check_upstream.py --offline   # check recorded version pins
 ```
 
-> **版本号**：`versionCode = 1000 + git 提交数`，可用 `-PversionCode=2001` 覆盖。
-> 从旧时间戳版本号迁回时需 `adb install -r -d`（允许降级）或先卸载。
+See [`tools/README.md`](tools/README.md) for all maintenance scripts.
 
-## 目录结构（app）
+### Refreshing the knowledge baseline
 
-```
-app/src/main/java/io/github/huawenda/m3e/sample/
-├── MainActivity.kt              enableEdgeToEdge + setContent
-└── ui/
-    ├── LayoutLabApp.kt          唯一入口：单页实验台
-    └── lab/
-        ├── LayoutLabCards.kt       卡片总装 + 解剖卡 + 数值对照表
-        ├── MeasurementOverlay.kt   标注层：虚线、箭头、数值胶囊
-        ├── SpacingCompareCard.kt   ② 规范 16/16/8 vs 随手 15/15/7
-        ├── PaneSimulationCard.kt   ③ 假窗口滑块，跨断点看栏数变化
-        ├── GridCard.kt             ④ 1/2/4 列，标 margin / gutter / 列宽
-        ├── DensityCard.kt          ⑤ density 0 与 −1，每档差 4dp
-        └── TouchTargetCard.kt      ⑥ 视觉 24dp 与可点 48dp
-```
+1. `python tools/sync-docs/sync.py` → read `docs/official/latest/diff.md`.
+2. Update only the changed pages under `skills/m3e/references/`.
+3. Update the baseline date in `skills/m3e/SKILL.md`, READMEs,
+   `references/version-baseline.md`, and `tools/audit.py`.
+4. Add a `CHANGELOG.md` entry and bump `metadata.version` in `SKILL.md`.
+5. Run `tools/check_links.py`, `tools/package_skill.py`, `tools/audit.py`.
 
-新增实验内容：在 `lab/` 下建一个卡片文件，再在 `LayoutLabCards.kt` 里挂上；一张卡只讲一件事。
+## Version baseline
 
-## 维护节奏
+- material3 **1.5.0** stable (1.6.0-alpha02 pre-release)
+- Compose core **1.13.1** stable (1.14.0-alpha02 pre-release)
+- Knowledge baseline: **2026-12-08** (official snapshot `2026-12-08_15-50-10`)
 
-| 触发 | 动作 |
-|---|---|
-| 官方文档更新 | `python tools/sync-docs/sync.py` → 看 `diff.md` → 只更新变化的页面并同步 skill 口径 |
-| material3 升版 | 核对 Experimental 是否转正、API 签名是否变，更新 `references/version-baseline.md` |
-| 发现 AI 写错 | 加进 `docs/AI-GUIDE.md` 黑名单 + 在示例里补一条反例 |
+## License
 
-## 可选：跨项目复用
-
-真要复用这几个组件，可以本地安装（不对外发布）：
-
-```bash
-./gradlew :m3e-core:publishToMavenLocal :m3e-components:publishToMavenLocal
-# 消费方：repositories { mavenLocal() }
-# implementation("com.github.huawenda:m3e-core:0.1.0")
-```
+Apache License 2.0 — see [`skills/m3e/LICENSE`](skills/m3e/LICENSE).

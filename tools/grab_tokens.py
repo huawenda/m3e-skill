@@ -5,7 +5,7 @@ component live in `tokens/<Name>Tokens.kt`, not in the m3.material.io pages
 (those keep measurements inside images).
 
 Usage:
-    python scripts/grab_tokens.py ButtonSmallTokens.kt FabMediumTokens.kt
+    python tools/grab_tokens.py ButtonSmallTokens.kt FabMediumTokens.kt
 
 Set HTTPS_PROXY / use a proxy if raw.githubusercontent.com is unreachable.
 """

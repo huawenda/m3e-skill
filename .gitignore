@@ -1,14 +1,20 @@
-.gradle/
-build/
-app/build/
-local.properties
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Release package / generator output
+dist/
+*.zip
+theme/
+output/
+
+# Official snapshot raw JSON (md + index are tracked)
+docs/official/**/json/
+
+# IDE / OS
 .idea/
 *.iml
-*.hprof
+.vscode/
 .DS_Store
-captures/
-.externalNativeBuild/
-.cxx/
-
-# 官方文档快照：只提交 md 与索引，原始 JSON 不入库
-docs/official/**/json/
+Thumbs.db

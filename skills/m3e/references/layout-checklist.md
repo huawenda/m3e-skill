@@ -1,7 +1,7 @@
 # Layout 检查清单
 
 > 用途：写 Compose 布局时逐条对照，写完一屏过一遍。
-> 规则依据：`skills/m3e/references/recipes/layout.md`（数值来自官方快照 `2026-12-08_15-50-10`，
+> 规则依据：`references/recipes/layout.md`（数值来自官方快照 `2026-12-08_15-50-10`，
 > 版本基线 material3 1.5.0 / material3.adaptive 1.3.0）。
 
 ## 怎么用

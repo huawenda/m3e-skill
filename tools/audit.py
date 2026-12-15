@@ -1,26 +1,43 @@
 #!/usr/bin/env python3
-"""Self-audit for the m3e skill repository.
+"""Self-audit for the m3e skill.
 
-Run **from the repository root**:
+Can be run from any directory:
 
-    python audit_run.py
+    python tools/audit.py
+    python tools/audit.py --skill-dir skills/m3e --dist dist/m3e.zip
 
-Checks frontmatter, required files, cross-document number consistency, the
-m3-content mirror, and — when a release package exists — the packaged zip.
-Exit code 0 = everything passed.
+Checks frontmatter, required skill files, cross-document number consistency,
+the packaged zip (when present), and that repository-maintenance files are not
+shipped. Exit code 0 = everything passed.
 
 No third-party dependencies (PyYAML is deliberately not required).
 """
 
+import argparse
 import os
 import re
 import sys
 import zipfile
 
-ROOT = os.getcwd()
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_SKILL_DIR = os.path.join(REPO_ROOT, 'skills', 'm3e')
+DEFAULT_ZIP = os.path.join(REPO_ROOT, 'dist', 'm3e.zip')
+
+_parser = argparse.ArgumentParser(description='Self-audit the m3e skill.')
+_parser.add_argument('--skill-dir', default=DEFAULT_SKILL_DIR,
+                     help='skill folder (default: <repo>/skills/m3e)')
+_parser.add_argument('--dist', default=DEFAULT_ZIP,
+                     help='release zip path (default: <repo>/dist/m3e.zip)')
+_args = _parser.parse_args()
+
+SKILL_ROOT = os.path.abspath(_args.skill_dir)
+ZIP = os.path.abspath(_args.dist)
+if not os.path.isfile(os.path.join(SKILL_ROOT, 'SKILL.md')):
+    sys.exit(f'error: no SKILL.md found in {SKILL_ROOT}')
+os.chdir(SKILL_ROOT)
 
 # Knowledge baseline declared in SKILL.md / README — update when refreshing the docs.
-KNOWLEDGE_BASELINE = '2026-12-04'
+KNOWLEDGE_BASELINE = '2026-12-08'
 
 # Directories excluded from repo-wide scans.
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', 'dist'}
@@ -126,10 +143,15 @@ required = [
     'assets/templates/M3ETheme.kt', 'assets/templates/Color.kt',
     'assets/templates/Type.kt', 'assets/templates/Shape.kt',
     'scripts/generate_theme.py', 'scripts/install_skill.py',
-    'scripts/package_skill.py',
+    'references/layout-checklist.md',
 ]
 for path in required:
     check(f'exists: {path}', os.path.exists(path))
+
+for path in ('tools/package_skill.py', 'tools/check_links.py', 'tools/audit.py',
+             'tools/sync-docs/sync.py'):
+    full = os.path.join(REPO_ROOT, path)
+    check(f'exists: {path}', os.path.isfile(full))
 
 # Files added in 1.9.0 must cite their official sources — every claim in them
 # is expected to be traceable to developer.android.com / m3.material.io.
@@ -187,10 +209,9 @@ check('no stale 2026-09-14 baseline declarations', not stale, stale)
 check('no contradictory line-count claims', not contradictory, contradictory)
 
 # -------------------------------------------------------------------- zip ---
-ZIP = os.path.join('dist', 'm3e.zip')
 if not os.path.exists(ZIP):
     print('note: dist/m3e.zip not found — skipping release-package checks')
-    print('      (generate it with PUBLISH.md step 3 before releasing)\n')
+    print('      (generate it with python tools/package_skill.py before releasing)\n')
 else:
     if os.path.getmtime(ZIP) >= max(os.path.getmtime(p) for p in required if os.path.exists(p)):
         check('dist/m3e.zip newer than sources', True)
@@ -220,7 +241,14 @@ else:
 
         check('zip has SKILL.md', has('SKILL.md'))
         check('zip has design-tokens.md', has('references/design-tokens.md'))
+        check('zip has layout-checklist.md', has('references/layout-checklist.md'))
         check('zip has generate_theme.py', has('scripts/generate_theme.py'))
+        check('zip ships no maintenance scripts', not any(
+            n.endswith(('/audit.py', '/audit_run.py', '/package_skill.py',
+                        '/check_links.py', '/check_upstream.py'))
+            for n in names))
+        check('zip ships no docs/ or tools/ tree', not any(
+            '/docs/' in n or '/tools/' in n for n in names))
         for en in ['references/m3e/design-system.en.md', 'references/m3e/color-typography-shape.en.md',
                    'references/m3e/motion-physics.en.md', 'references/m3e/components.en.md',
                    'references/m3e/compose-api.en.md']:
