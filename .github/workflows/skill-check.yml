@@ -1,0 +1,39 @@
+name: skill-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check skill links
+        run: python tools/check_links.py
+
+      - name: Package skill
+        run: python tools/package_skill.py
+
+      - name: Audit skill
+        run: python tools/audit.py
+
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: m3e-skill-zip
+          path: dist/m3e.zip
