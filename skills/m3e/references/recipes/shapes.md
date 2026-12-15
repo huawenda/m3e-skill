@@ -1,6 +1,6 @@
 # Shapes — 实现规格（M3E 形状体系与形变）
 
-> 基线 **2026-12-04** / `material3` 1.5.0 + Compose 1.13
+> 基线 **2026-12-08** / `material3` 1.5.0 + Compose 1.13
 > 官方出处：
 > - `developer.android.com/reference/kotlin/androidx/compose/material3/MaterialShapes`（API 参考）
 > - `developer.android.com/develop/ui/compose/graphics/draw/shapes`（graphics-shapes 指南）

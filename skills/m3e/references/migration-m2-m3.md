@@ -1,6 +1,6 @@
 # M2 → M3 Migration (Compose)
 
-> Baseline **2026-12-04** / `material3` 1.5.0
+> Baseline **2026-12-08** / `material3` 1.5.0
 > Sources: official migration guide `developer.android.com/develop/ui/compose/designsystems/material2-material3`;
 > `m3.material.io/blog/compose-material-3-is-stable` (2026-11-18) — **Compose Material 2 is
 > deprecated and no longer actively maintained; every core M2 component has a stable M3 equivalent**.

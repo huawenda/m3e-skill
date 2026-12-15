@@ -1,6 +1,6 @@
 # M3E Version Baseline
 
-Knowledge baseline date: **2026-12-04**. Sources: official AndroidX release notes
+Knowledge baseline date: **2026-12-08**. Sources: official AndroidX release notes
 (compose-material3 page — **1.5.0 stable on 2026-11-18**; latest pre-release **1.6.0-alpha02**,
 published 2026-12-02, verified via Google Maven metadata `lastUpdated 20261202`; compose core
 **1.13.1** stable (2026-12-02; 1.13.0 on 2026-11-18) / **1.14.0-alpha02** alpha (2026-12-02),
@@ -24,7 +24,7 @@ material3 API changes since rc01, so those signatures hold).
 
 ## 1. Version matrix (M3E-relevant)
 
-| Component | Stable | Latest pre-release (2026-12-04) | Notes |
+| Component | Stable | Latest pre-release (2026-12-08) | Notes |
 | --- | --- | --- | --- |
 | Compose Material 3 | **1.5.0** (2026-11-18) | **1.6.0-alpha02** (2026-12-02) | Full M3E on 1.5.0+; 1.6 is alpha preview |
 | Compose Material 3 Adaptive | **1.3.0** (2026-08-12) | **1.4.0-alpha03** | `NavigationSuiteScaffold`, pane scaffolds |

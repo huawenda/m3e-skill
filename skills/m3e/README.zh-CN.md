@@ -25,7 +25,7 @@ Material 3 Expressive 是 Google 于 2025 年推出的 Material Design 3 演进�
 
 本技能**同时覆盖 M3E 和基础 M3**——许多组件目前只有 M3 规范，因此技能在 M3E 可用时优先使用，不可用时回退到 M3。
 
-**知识基线：2026-12-04。** 完整 M3E 组件集需要 `material3` **1.5.0**（**2026-11-18 转为正式稳定版**）
+**知识基线：2026-12-08。** 完整 M3E 组件集需要 `material3` **1.5.0**（**2026-11-18 转为正式稳定版**）
 或最新的预发布版 **1.6.0-alpha01**（可选尝鲜）；较早的 **1.4.0** 线仅提供 M3 + MotionScheme + 部分 Expressive。
 
 ## 功能特性
@@ -49,7 +49,7 @@ Material 3 Expressive 是 Google 于 2025 年推出的 Material Design 3 演进�
 - **淘汰清单**：M3E 明确不再推荐的基线组件——segmented button、navigation drawer、bottom app bar、
   基线 navigation bar/rail、40dp small FAB、medium/large top app bar——以及每一项的替代方案。
   避免生成的界面停留在纯 M3 观感
-- **版本基线**：功能门槛、1.5.0 线变动日志、BOM 覆盖范围（2026-12-04）
+- **版本基线**：功能门槛、1.5.0 线变动日志、BOM 覆盖范围（2026-12-08）
 - **M3E 精要笔记**：设计体系、色彩/排版/形状、动效物理、组件清单、Compose API
 - **M3 vs M3E 差异**：清晰的对比表与迁移指南
 - **官方规范已融合**：m3.material.io 的组件页面已提炼进 `references/recipes/`（变体、数值、代码、
@@ -116,7 +116,7 @@ python scripts/install_skill.py --target ./skills --dry-run    # 只显示计划
 
 如果助手不能执行命令，让它解压 `m3e.zip`、把 `m3e/` 复制到 skills 目录，再执行上面 4 项检查。
 
-**验证安装**：问“M3E 的知识基线是什么？”，应回答 `2026-12-04` 并引用
+**验证安装**：问“M3E 的知识基线是什么？”，应回答 `2026-12-08` 并引用
 `references/version-baseline.md`；答错说明技能没有加载。
 
 ```
@@ -146,7 +146,7 @@ m3e/
 ├── SKILL.md                          # 入口：触发条件、工作流、API 速查
 ├── references/
 │   ├── api-index.md                  # 官方 API 总表：386 条 + 设计页映射
-│   ├── version-baseline.md           # 版本矩阵、功能门槛、1.5.0 线变动（2026-12-04）
+│   ├── version-baseline.md           # 版本矩阵、功能门槛、1.5.0 线变动（2026-12-08）
 │   ├── recipes/                      # 实现规格 —— 唯一权威来源
 │   │   ├── INDEX.md                  # 状态图例（✅/⚠️/🧪/🚫）、数据优先级、覆盖进度
 │   │   ├── buttons.md                # 5 样式 × 5 尺寸 × 2 形状 + 4 种 toggle + 分割按钮
@@ -178,7 +178,8 @@ m3e/
 │   ├── components-catalog.md         # 全组件目录（按类别，M3/M3E 标注）
 │   ├── m3-vs-m3e-diff.md             # 差异对比 + 迁移指南 + IO2026 更新
 │   ├── expressive-design-tactics.md  # 7 大表现力设计策略详解
-│   └── design-research.md            # 色彩科学/可读性/动效模式/无障碍研究
+│   ├── design-research.md            # 色彩科学/可读性/动效模式/无障碍研究
+│   └── layout-checklist.md           # 写完一屏的布局自查清单
 ├── assets/
 │   └── templates/
 │       ├── M3ETheme.kt              # MaterialExpressiveTheme 配置模板
@@ -187,8 +188,7 @@ m3e/
 │       └── Shape.kt                  # 8 档形状规格模板
 └── scripts/
     ├── generate_theme.py             # 种子色 → 完整 Compose 主题
-    ├── install_skill.py              # 安装到 skills 目录（可让 AI 直接执行）
-    └── package_skill.py              # 生成 dist/m3e.zip 发布包（仅仓库，不随包发布）
+    └── install_skill.py              # 安装到 skills 目录（可让 AI 直接执行）
 ```
 
 ## 核心 API
@@ -240,7 +240,7 @@ m3e/
 
 ## 参与贡献
 
-见 [CONTRIBUTING.md](https://github.com/mfskys/M3E-Skills/blob/main/CONTRIBUTING.md)：如何报告问题、
+见 [CONTRIBUTING.md](https://github.com/huawenda/m3e-skill/blob/main/skills/m3e/CONTRIBUTING.md)：如何报告问题、
 提出改动与提交 PR。该文件仅存在于仓库，不随发行包分发。
 
 ## 变更日志

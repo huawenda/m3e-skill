@@ -1,12 +1,12 @@
 ---
 name: m3e
 license: Apache-2.0
-compatibility: Requires a Jetpack Compose project. Targets material3 1.5.0 (stable, 2026-11-18) or the latest 1.6.0-alpha02 (opt-in); Compose core 1.13.1 stable / 1.14.0-alpha02. The 1.4.0 line works with the partial-Expressive fallback described in references/version-baseline.md. Knowledge baseline 2026-12-04.
+compatibility: Requires a Jetpack Compose project. Targets material3 1.5.0 (stable, 2026-11-18) or the latest 1.6.0-alpha02 (opt-in); Compose core 1.13.1 stable / 1.14.0-alpha02. The 1.4.0 line works with the partial-Expressive fallback described in references/version-baseline.md. Knowledge baseline 2026-12-08.
 metadata:
-  version: "1.9.0"
-  baseline: "2026-12-04"
+  version: "1.9.1"
+  baseline: "2026-12-08"
   upstream: "compose-material3 1.5.0 (stable) / 1.6.0-alpha02; compose core 1.13.1 / 1.14.0-alpha02"
-description: "Material Design 3 Expressive (M3E) design system skill for Android Jetpack Compose. This skill should be used when building Android UI with Material 3 / Material 3 Expressive design language, including theming (color schemes, typography, shapes, motion), component implementation (buttons, cards, navigation, FAB, floating toolbar, button group, etc.), and design guidance (when to use which component, M3 vs M3E differences, expressive design principles). Covers both M3E (the evolution released 2025, targeting Android 16) and baseline M3 (many components only have M3 specs). Knowledge baseline 2026-12-04: material3 1.5.0 stable / 1.6.0-alpha01 pre-release; compose core 1.13.0 / 1.14.0-alpha01. Triggers on requests like Material 3 Expressive, M3E, MD3E, Material Design 3, M3 theme, MaterialExpressiveTheme, Compose Material 3 component, or when designing/building Android UI that should follow Google Material design guidelines."
+description: "Material Design 3 Expressive (M3E) design system skill for Android Jetpack Compose. This skill should be used when building Android UI with Material 3 / Material 3 Expressive design language, including theming (color schemes, typography, shapes, motion), component implementation (buttons, cards, navigation, FAB, floating toolbar, button group, etc.), and design guidance (when to use which component, M3 vs M3E differences, expressive design principles). Covers both M3E (the evolution released 2025, targeting Android 16) and baseline M3 (many components only have M3 specs). Knowledge baseline 2026-12-08: material3 1.5.0 stable / 1.6.0-alpha02 pre-release; compose core 1.13.1 / 1.14.0-alpha02. Triggers on requests like Material 3 Expressive, M3E, MD3E, Material Design 3, M3 theme, MaterialExpressiveTheme, Compose Material 3 component, or when designing/building Android UI that should follow Google Material design guidelines."
 ---
 
 # Material Design 3 Expressive (M3E) Skills
@@ -18,7 +18,7 @@ implementation in Android Jetpack Compose (`androidx.compose.material3`). M3E is
 of M3, with research-backed updates to theming, components, motion, typography, and shapes. It targets
 Android 16 but is available via the Compose Material 3 library (1.5.0-alpha+) for lower API levels.
 
-**Knowledge baseline: 2026-12-04.** Recommended dependency for full M3E:
+**Knowledge baseline: 2026-12-08.** Recommended dependency for full M3E:
 `androidx.compose.material3:material3:1.5.0` — **promoted to stable on 2026-11-18** after
 1.5.0-rc01 (2026-11-04); the whole `material3-*` set moved to 1.5.0 together, and `1.6.0-alpha01`
 opened the next cycle the same day. The **1.4.0** line provides M3 + `MotionScheme` + partial
@@ -121,6 +121,14 @@ the baseline components remain correct.
 | ComponentOverride API | removed, use theme defaults | alpha23/alpha25 |
 | `androidx.compose.material.icons` (transitive) | declare `material-icons-core` explicitly, or prefer **Material Symbols** | 1.4.0 |
 
+## Project integration rules
+1. **Hoist state** — components take `selectedIds` in and emit `onSelectionChange`; no internal selection state.
+2. **Pass `Modifier`** — first optional param is `modifier: Modifier = Modifier`, applied to the outermost container.
+3. **Externalize copy** — no hardcoded user-facing strings in components; in app code use `stringResource(R.string.x)`.
+4. **`AppBarWithSearch` has no content slot** — third positional parameter is `SearchBarScrollBehavior?`; put results in `Expanded*SearchBar` or the page body.
+5. **No `Modifier.surfaceTint`** — use `tonalElevation` or the `surfaceContainer*` color roles.
+6. **Icons** — avoid extended icons (e.g. `Icons.Filled.GridView`) unless `material-icons-extended` is declared (~10 MB larger APK); prefer Material Symbols or `material-icons-core`.
+
 ## Workflow
 
 Follow these steps when building or modifying Material UI:
@@ -217,7 +225,7 @@ Only open these when the workflow above points to them — they are large and no
 - `references/m3e-api-signatures.md` — Source-verified signatures for 1.5.0-line components
   (`MaterialExpressiveTheme`, 8-step `Shapes`, `MotionScheme`, `FloatingToolbar`, `ButtonGroup`,
   `SplitButtonLayout`, `LoadingIndicator`, `Wavy*`, `ShortNavigationBar`, `ScrollField`, …).
-- `references/version-baseline.md` — Version matrix, feature gates, 1.5.0-line churn log (2026-12-04).
+- `references/version-baseline.md` — Version matrix, feature gates, 1.5.0-line churn log (2026-12-08).
 - `references/migration-m2-m3.md` — Official M2→M3 migration: phased strategy, dependency wiring,
   typography/shape mapping tables, component renamed/replaced/missing lists, Scaffold break.
 - `references/m3e/` — Curated latest M3E notes (verified 2026-10-23), Chinese primary with
@@ -234,10 +242,7 @@ Only open these when the workflow above points to them — they are large and no
 - `references/m3-vs-m3e-diff.md` — M3↔M3E differences, migration, I/O 2026 updates.
 - `references/expressive-design-tactics.md` — The 7 official M3E design tactics with examples.
 - `references/design-research.md` — HCT color science, variable fonts, motion/accessibility research.
-- `references/AUDIT-2026-12-08.md` — Verification log against the official site snapshot
-  `2026-12-08_15-50-10` (108 pages): what was checked, which claims were corrected
-  (FAB size wording, Assist/Suggestion chips, rail collapsed/expanded mapping), and the
-  remaining open items. Read this when a "is X still recommended?" question matters.
+- `references/layout-checklist.md` — Self-check list for a finished Compose layout (backs `recipes/layout.md`).
 
 ## Design Principles (M3E)
 

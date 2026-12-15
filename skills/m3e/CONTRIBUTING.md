@@ -13,20 +13,24 @@ to contribute.
 
 ## Workflow
 
+Run all repository commands from the repository root.
+
 1. Fork the repo and create a branch: `git checkout -b fix/short-description`.
 2. Make your changes. Keep `SKILL.md` concise — only add context the model lacks.
 3. Verify the theme generator runs:
    ```bash
    pip install material-color-utilities   # optional; without it an HSL approximation is used
-   python scripts/generate_theme.py --seed #6750A4 --output ./theme/
+   python skills/m3e/scripts/generate_theme.py --seed #6750A4 --output ./theme/
    ```
-4. Run the repository self-audit — it must exit 0:
+4. Check that every reference inside the skill resolves within `skills/m3e/`:
    ```bash
-   python audit_run.py
+   python tools/check_links.py
    ```
-5. If you touched anything that ships, rebuild the release package:
+5. If you touched anything that ships, rebuild the release package and run the self-audit —
+   both must succeed:
    ```bash
-   python scripts/package_skill.py --out ../dist
+   python tools/package_skill.py
+   python tools/audit.py
    ```
 6. Commit with a clear message, then open a Pull Request against `main`.
 
@@ -39,7 +43,7 @@ to contribute.
 - Update `CHANGELOG.md` under the appropriate version (SemVer, see `PUBLISH.md`).
 - When refreshing the version baseline, update the date in `SKILL.md`, `README.md`,
   `README.zh-CN.md`, `references/version-baseline.md` and every `references/m3e/*.md`
-  (including the `*.en.md` mirrors), then re-run `python audit_run.py`.
+  (including the `*.en.md` mirrors), then re-run `python tools/audit.py`.
 
 ## License
 

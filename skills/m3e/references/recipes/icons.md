@@ -1,6 +1,6 @@
 # Icons — 实现规格
 
-> 基线 **2026-12-04** / `material3` 1.5.0
+> 基线 **2026-12-08** / `material3` 1.5.0
 > 官方出处：
 > - `developer.android.com/develop/ui/compose/graphics/images/material`（Icon composable 规范）
 > - `developer.android.com/reference/kotlin/androidx/compose/material/icons/package-summary`（官方弃用声明与迁移指引）

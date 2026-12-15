@@ -4,6 +4,25 @@ All notable changes to this skill are documented here. The format is based on
 [Semantic Versioning](https://semver.org/lang/zh-CN/) and the skill follows the
 `MAJOR.MINOR.PATCH` scheme described in `PUBLISH.md`.
 
+## [1.9.1] - 2026-12-15
+
+### Changed
+- **Skill-only repository layout** — removed the Android sample app, component
+  library modules and Gradle project; `skills/m3e/` is now the single shippable
+  artifact and all maintenance tooling lives in `tools/`.
+- **Skill self-containment** — moved `LAYOUT-CHECKLIST.md` into
+  `references/layout-checklist.md` and removed references to files outside the
+  skill folder; maintenance audit log moved to `docs/audit/`.
+- **Knowledge baseline aligned to 2026-12-08** across `SKILL.md`, `README.md`,
+  `README.zh-CN.md`, `references/version-baseline.md` and `tools/audit.py`.
+- **Merged project integration rules** into `SKILL.md` (state hoisting,
+  `Modifier` parameter, externalized copy, `AppBarWithSearch` signature trap,
+  deprecated `surfaceTint`, extended icon dependency size, 16dp button padding).
+- **Maintenance scripts are cwd-independent** and resolve paths from their own
+  file location (`tools/audit.py`, `tools/package_skill.py`, `tools/check_links.py`,
+  `tools/check_upstream.py`); `package_skill.py` now defaults to `skills/m3e/`
+  and `dist/` at the repository root.
+
 ## [1.9.0] - 2026-12-04
 
 ### Added
@@ -93,8 +112,8 @@ All notable changes to this skill are documented here. The format is based on
 - **Naming unified: `md3e` → `m3e` (identifier) / `MD3E` → `M3E` (display), display name `M3E Skills`.**
   The skill `name` is now `m3e` (still lowercase per the Agent Skills convention); all display text,
   install paths, package names and script constants use the `m3e` / `M3E` forms. `assets/templates/MD3ETheme.kt`
-  renamed to `M3ETheme.kt`. The GitHub repository was also renamed to `mfskys/M3E-Skills`; all links
-  now point at the new URL.
+  renamed to `M3ETheme.kt`. The GitHub repository is `huawenda/m3e-skill`; all links point at
+  the repository URL.
 - Dependencies snippet now pins `material3:1.5.0` (Option A) with `1.6.0-alpha01` as Option B.
 
 ### Fixed
@@ -507,4 +526,4 @@ that support the agent skill format.
 - Bilingual README (`README.md` / `README.zh-CN.md`).
 - Apache License 2.0.
 
-[1.0.0]: https://github.com/mfskys/M3E-Skills/releases/tag/v1.0.0
+[1.0.0]: https://github.com/huawenda/m3e-skill/releases/tag/v1.0.0

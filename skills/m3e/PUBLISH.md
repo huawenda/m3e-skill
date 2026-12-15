@@ -1,10 +1,10 @@
 # 发布与同步流程
 
-本文件记录 M3E-Skills 仓库的 Git 推送、本地技能同步、发布包生成、GitHub Release 发布的完整流程。
+本文件记录 `m3e-skill` 仓库的 Git 推送、本地技能同步、发布包生成、GitHub Release 发布的完整流程。
 
-> 工作区（源）：克隆到本地的仓库目录（下文用 `<repo>` 表示）
+> 工作区（源）：克隆到本地的仓库目录（下文用 `<repo>` 表示，技能本体位于 `<repo>/skills/m3e`）
 > 安装位置（目标）：`~/.codebuddy/skills/m3e`（Windows 为 `%USERPROFILE%\.codebuddy\skills\m3e`）
-> 仓库地址：https://github.com/mfskys/M3E-Skills
+> 仓库地址：https://github.com/huawenda/m3e-skill
 > 邮箱：使用 GitHub **noreply** 邮箱（在 GitHub → Settings → Emails 查看；避免 GH007）
 
 以下示例中的 `<repo>` 仅为占位，请替换为你本机的实际克隆路径（不要在仓库文档里写真实路径）。
@@ -41,11 +41,11 @@ git push origin main
 
 ```powershell
 cd <repo>
-git tag v1.7.0              # 本次发布
-# 升级版本示例（当前为 v1.7.0）：
-#   git tag v1.8.0          # 新功能
-#   git tag v1.7.1          # 修 bug
-git push origin v1.7.0
+git tag v1.9.1              # 本次发布
+# 升级版本示例（当前为 v1.9.1）：
+#   git tag v1.10.0         # 新功能
+#   git tag v1.9.2          # 修 bug
+git push origin v1.9.1
 ```
 
 - Tag 是 Git 对某次 commit 的版本标记，Release 必须依赖一个 Tag。
@@ -55,20 +55,20 @@ git push origin v1.7.0
 
 ## 3. 生成发布包（m3e.zip）
 
-发布包放在仓库内的 `dist/`（已在 `.gitignore` 中忽略），避免污染提交记录：
+发布包放在仓库根目录的 `dist/`（已在 `.gitignore` 中忽略），避免污染提交记录：
 
 ```powershell
 cd <repo>
-python scripts/package_skill.py
+python tools/package_skill.py
 ```
 
-- 生成位置：`dist/m3e.zip`
+- 生成位置：`dist/m3e.zip`（脚本默认源目录为 `skills/m3e/`）
 - 脚本每次重建整个 zip，发布前重新运行即可。
 - **不要用 PowerShell 的 `Compress-Archive`**：它写入的条目用反斜杠分隔（`references\a\b.md`），
   违反 ZIP 规范，在 macOS / Linux 上解压会被当成单个文件名，整棵目录树被压平；它也不会生成
   技能要求的顶层目录。
 - 产出的 zip 结构固定为 `m3e/SKILL.md` + `m3e/references/` + `m3e/assets/` + `m3e/scripts/`，
-  用户解压后可直接把 `m3e/` 拷进技能目录。
+  用户解压后可直接把 `m3e/` 拷进技能目录；维护脚本与 `docs/`、`tools/` 不会进入 zip。
 - 这个 zip 用于上传到 GitHub Release 的 "Attach binaries"，方便用户一键下载。
 - **不要**把本机绝对路径、用户名等写进仓库内文档后再打包。
 
@@ -76,10 +76,10 @@ python scripts/package_skill.py
 
 ## 4. 创建 GitHub Release
 
-1. 打开：https://github.com/mfskys/M3E-Skills/releases/new
+1. 打开：https://github.com/huawenda/m3e-skill/releases/new
 2. 填写：
-   - **Choose a tag**：选刚推的 `v1.7.0`（或新版本号）
-   - **Release title**：`M3E Skills v1.7.0`
+   - **Choose a tag**：选刚推的 `v1.9.1`（或新版本号）
+   - **Release title**：`M3E Skills v1.9.1`
    - **Release description**：粘贴下方模板
    - **Attach binaries**：把上一步生成的 `m3e.zip` 拖进去
    - **Set as the latest**：勾上
@@ -88,7 +88,7 @@ python scripts/package_skill.py
 ### Release 描述模板
 
 ```markdown
-M3E Skills v1.7.0 — Material Design 3 Expressive (M3E) AI 技能包
+M3E Skills v1.9.1 — Material Design 3 Expressive (M3E) AI 技能包
 
 适用于 Android Jetpack Compose。可直接放入支持 Agent Skills 的助手（CodeBuddy、Claude Code 等），
 也可通过规则 / AGENTS.md 接入 Cursor、Windsurf、Trae、Cline、GitHub Copilot、通义灵码、
@@ -110,7 +110,7 @@ M3E Skills v1.7.0 — Material Design 3 Expressive (M3E) AI 技能包
 - 规则驱动：把 `SKILL.md` 内容放进规则入口（`.cursor/rules/`、`.windsurf/rules/`、
   `AGENTS.md`、`.github/copilot-instructions.md` 等），并保留 `m3e/` 文件夹
 
-仓库: https://github.com/mfskys/M3E-Skills
+仓库: https://github.com/huawenda/m3e-skill
 ```
 
 升级版本时改写 "新版本" 段落，列出本次新增/修复内容。
@@ -125,20 +125,22 @@ M3E Skills v1.7.0 — Material Design 3 Expressive (M3E) AI 技能包
 ```powershell
 $dest = Join-Path $env:USERPROFILE '.codebuddy\skills\m3e'
 Remove-Item $dest -Recurse -Force -ErrorAction SilentlyContinue
-Expand-Archive '<repo>\..\dist\m3e.zip' -Destination (Split-Path $dest) -Force
+Expand-Archive '<repo>\dist\m3e.zip' -Destination (Split-Path $dest) -Force
 ```
 
-也可以做增量镜像（仓库里若有本地源码克隆等非技能目录，务必用 `/XD` 追加排除）：
+也可以直接用安装脚本，或做增量镜像（源目录必须是 `<repo>\skills\m3e`，不是整个仓库）：
 
 ```powershell
-$src  = '<repo>'
+python skills/m3e/scripts/install_skill.py --assistant codebuddy --home --force
+
+$src  = '<repo>\skills\m3e'
 $dest = Join-Path $env:USERPROFILE '.codebuddy\skills\m3e'
-robocopy $src $dest /E /XD .git .github dist __pycache__ /XF .gitignore .gitattributes *.pyc *.zip /NFL /NDL /NJH /NJS /NP
+robocopy $src $dest /E /XD __pycache__ output theme /XF *.pyc *.pyo *.zip /NFL /NDL /NJH /NJS /NP
 ```
 
 - 安装位置：`%USERPROFILE%\.codebuddy\skills\m3e\`（用户级技能目录，对所有项目生效）
-- **不要用 `Copy-Item "$src\*"`**：它会把隐藏的 `.git` 整个复制进技能目录（几十 MB 的无用数据，
-  还会把本地历史带出去）。上面用 robocopy 排除 `.git`、`dist`、`__pycache__` 等再同步。
+- **不要用 `Copy-Item` 或把仓库根当源目录**：只会把 skill 目录 `skills/m3e/` 同步过去；
+  仓库根的 `docs/`、`tools/` 属于维护资料，不需要进入技能目录。
 - robocopy 退出码 **0–7 都是成功**（1 = 复制了文件），≥ 8 才是错误。
 - 每次 `m3e/` 内容有更新，重新执行此命令即可镜像同步（robocopy 只复制有变化的部分）。
 - 同步后新开一个对话即可使用最新版本。
@@ -153,32 +155,34 @@ cd $repo
 
 # 1. 提交代码
 git add .
-git commit -m "release: v1.7.0"
+git commit -m "release: v1.9.1"
 git push origin main
 
 # 2. 打 Tag
-git tag v1.7.0
-git push origin v1.7.0
+git tag v1.9.1
+git push origin v1.9.1
 
-# 3. 生成发布包
-python scripts/package_skill.py
+# 3. 生成发布包并自检
+python tools/package_skill.py
+python tools/audit.py
 
-# 4. 同步到本地技能目录
+# 4. 同步到本地技能目录（解压发布包）
 $dest = Join-Path $env:USERPROFILE '.codebuddy\skills\m3e'
-robocopy $repo $dest /E /XD .git .github dist __pycache__ /XF .gitignore .gitattributes *.pyc *.zip /NFL /NDL /NJH /NJS /NP
+Remove-Item $dest -Recurse -Force -ErrorAction SilentlyContinue
+Expand-Archive "$repo\dist\m3e.zip" -Destination (Split-Path $dest) -Force
 
-Write-Host "完成。接下来去 https://github.com/mfskys/M3E-Skills/releases/new 创建 Release。"
+Write-Host "完成。接下来去 https://github.com/huawenda/m3e-skill/releases/new 创建 Release。"
 ```
 
 ---
 
 ## 版本号约定（SemVer）
 
-当前版本：**v1.7.0**。
+当前版本：**v1.9.1**。
 
-- `v1.7.0` → `v1.8.0`：新增功能（向下兼容）
-- `v1.7.0` → `v1.7.1`：修 bug（向下兼容）
-- `v1.7.0` → `v2.0.0`：破坏性改动（不向下兼容）
+- `v1.9.1` → `v1.10.0`：新增功能（向下兼容）
+- `v1.9.1` → `v1.9.2`：修 bug（向下兼容）
+- `v1.9.1` → `v2.0.0`：破坏性改动（不向下兼容）
 
 ---
 
